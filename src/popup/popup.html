@@ -175,6 +175,17 @@
 
                 <!-- Language selector -->
                 <div class="card">
+                    <div class="card-row"><div><div class="row-label" data-i18n="cleanLinksTitle">Clean copied post links</div><div class="row-sublabel" data-i18n="cleanLinksSub">Remove query parameters from post links</div></div><label class="toggle-switch"><input type="checkbox" id="toggle-clean-links" checked><span class="slider"></span></label></div>
+                </div>
+                <div class="card">
+                    <h2 data-i18n="updatesTitle">GitHub updates</h2>
+                    <p class="data-hint" data-i18n="updatesHint">Checks GitHub daily. Updates are verified before installation.</p>
+                    <div class="data-actions"><button class="action-btn ghost" id="update-check" data-i18n="updatesCheck">Check for updates</button><button class="action-btn" id="update-install" data-i18n="updatesInstall" hidden>Install update</button></div>
+                    <p id="update-status" class="data-hint" role="status" aria-live="polite"></p>
+                    <button class="action-btn ghost" id="update-setup" data-i18n="updatesSetup">Companion setup</button>
+                    <div id="update-setup-info" hidden><p class="data-hint" data-i18n="updatesSetupHint"></p><code id="update-extension-id" style="overflow-wrap:anywhere;user-select:all;font-size:11px"></code></div>
+                </div>
+                <div class="card">
                     <h2 data-i18n="sectionLanguage">Language</h2>
                     <div class="card-row">
                         <div>
@@ -342,7 +353,9 @@
 
     <!-- i18n engine önce yüklenmeli -->
     <script src="../i18n/translations.js"></script>
+    <script src="../i18n/studio-translations.js"></script>
     <script src="popup.js"></script>
+    <script src="updates.js"></script>
 </body>
 
 </html>

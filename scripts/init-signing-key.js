@@ -1,0 +1,10 @@
+'use strict';
+const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), os = require('node:os');
+const publicFile = path.resolve(__dirname, '../native-host/update-public-key.pem');
+const privateFile = process.env.PARACCI_UPDATE_SIGNING_KEY || path.join(os.homedir(), '.paracci', 'signing', 'x-auto-ad-blocker-ed25519.pem');
+if (fs.existsSync(publicFile) || fs.existsSync(privateFile)) throw new Error('Signing key already exists. Refusing to replace the trust root.');
+const pair = crypto.generateKeyPairSync('ed25519');
+fs.mkdirSync(path.dirname(privateFile), { recursive: true });
+fs.writeFileSync(privateFile, pair.privateKey.export({ type: 'pkcs8', format: 'pem' }), { flag: 'wx', mode: 0o600 });
+fs.writeFileSync(publicFile, pair.publicKey.export({ type: 'spki', format: 'pem' }), { flag: 'wx' });
+console.log('Public trust root created. Private signing key saved outside the repository: ' + privateFile);

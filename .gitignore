@@ -1,0 +1,7 @@
+dist/
+.paracci-updater/
+native-host/native-host.bat
+native-host/com.paracci.x_updater.json
+test-output/
+node_modules/
+*.pem.private

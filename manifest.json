@@ -1,21 +1,25 @@
 {
     "manifest_version": 3,
     "name": "__MSG_extensionName__",
-    "version": "1.11.0",
+    "version": "1.12.1",
     "description": "__MSG_extensionDescription__",
     "default_locale": "en",
     "permissions": [
         "activeTab",
         "storage",
         "tabs",
-        "offscreen"
+        "offscreen",
+        "downloads",
+        "alarms",
+        "nativeMessaging"
     ],
     "host_permissions": [
         "*://x.com/*",
         "*://twitter.com/*",
         "*://cdn.syndication.twimg.com/*",
         "*://video.twimg.com/*",
-        "*://pbs.twimg.com/*"
+        "*://pbs.twimg.com/*",
+        "https://api.github.com/*"
     ],
     "background": {
         "service_worker": "src/background/background.js"
@@ -37,13 +41,23 @@
     },
     "content_scripts": [
         {
+            "matches": ["*://x.com/*", "*://twitter.com/*"],
+            "js": ["src/shared/post-model.js", "src/content/clean-links.js"],
+            "world": "MAIN",
+            "run_at": "document_start"
+        },
+        {
             "matches": [
                 "*://x.com/*",
                 "*://twitter.com/*"
             ],
             "js": [
                 "src/i18n/translations.js",
-                "src/content/content.js"
+                "src/i18n/studio-translations.js",
+                "src/content/content.js",
+                "src/shared/post-model.js",
+                "src/content/post-expansion.js",
+                "src/content/post-tools.js"
             ],
             "run_at": "document_idle"
         }

@@ -1,0 +1,50 @@
+/* Additive English/Turkish UI; existing languages use the shared English fallback. */
+const STUDIO_TRANSLATIONS = {
+    en: {
+        exportPost: 'Export post / conversation', downloadThisPhoto: 'Download this photo',
+        exportUnavailable: 'Post unavailable. Reopen Post Studio from a post on X.', exportMediaError: 'Media could not be loaded. Open/play it on X and retry, or turn off Include media.',
+        studioTitle: 'Post Studio', studioLocal: 'Created on your device', studioSelect: 'Posts & conversation',
+        studioHint: 'Select posts in the order you want. Only posts loaded on X are listed. To add replies, load them on X and reopen this tool.',
+        studioSingle: 'Only this post', studioAll: 'Select all', studioStyle: 'Appearance', studioTheme: 'Theme', studioDark: 'Dark', studioLight: 'Light', studioDim: 'Dim',
+        studioSize: 'Page size', studioMedia: 'Include media', studioStats: 'Include engagement counts', studioSource: 'Include source link', studioPreview: 'Update preview', studioPNGPage: 'Save PNG page', studioExpanding: 'Loading the full post text…',
+        studioMotion: 'Animated export', studioMotionHint: 'Videos and GIFs keep moving inside the post. Shorter clips loop. Export runs in real time; keep this tab visible.',
+        studioDuration: 'Duration (seconds, max 140)', studioAudio: 'Include video audio', studioResult: 'Preview', studioPNG: 'Save all PNG pages', studioVideo: 'Save video', studioCancel: 'Cancel export',
+        studioRefresh: 'Update the preview to apply your selection.', studioEmpty: 'Select at least one post.', studioLoading: 'Preparing post', studioMediaPost: 'Media post', studioMediaLarge: 'Media is too large for browser export (160 MB per video).',
+        studioUp: 'Move post up', studioDown: 'Move post down', studioTruncated: 'This post has collapsed text. Expand Show more on X and reopen Post Studio.', studioPages: 'pages',
+        studioStillWarning: 'PNG saves a still frame. Use Save video to preserve GIF/video motion and optional sound. Video uses MP4 when supported, otherwise WebM.',
+        studioClipWarning: 'A clip exceeds 140 seconds; the video export will use the selected duration.', studioReady: 'Ready. Check the preview before saving.',
+        studioSaved: 'Downloads requested. Each preview has its own PNG save button; recorded videos can be saved again using their file links.',
+        studioRecorderError: 'Video recording is unavailable in this browser.', studioCancelled: 'Export cancelled.', studioKeepVisible: 'Recording stopped because this tab was hidden. Keep Post Studio visible and retry.',
+        studioRecording: 'Recording', studioBadDuration: 'Choose a duration between 1 and 140 seconds.',
+        cleanLinksTitle: 'Clean copied post links', cleanLinksSub: 'Remove query parameters from X / Twitter post links',
+        updatesTitle: 'GitHub updates', updatesCheck: 'Check for updates', updatesInstall: 'Install update', updatesSetup: 'Companion setup',
+        updatesHint: 'Checks GitHub daily. Updates are verified with a pinned signature before installation.', updatesCurrent: 'You have the latest version.', updatesAvailable: 'Update available:',
+        updatesBusy: 'Checking…', updatesInstalling: 'Installing verified update…', updatesInstalled: 'Installed. Extension is restarting.', updatesError: 'Update unavailable:',
+        updatesCompanion: 'Install the local companion to apply signed updates.', updatesSetupHint: 'Requires Node.js. Run native-host/install_host.bat from your installed extension folder and enter this extension ID:',
+        privacyDesc: 'Post rendering and settings stay on your device. Media is fetched from X/Twitter. Update checks contact the public GitHub release API once a day. No posts or browsing history are sent to GitHub.'
+    },
+    tr: {
+        exportPost: 'Gönderiyi / konuşmayı dışa aktar', downloadThisPhoto: 'Bu fotoğrafı indir',
+        exportUnavailable: 'Gönderi bulunamadı. X üzerindeki gönderiden Post Studio’yu yeniden açın.', exportMediaError: 'Medya yüklenemedi. X üzerinde açıp/oynatıp tekrar deneyin veya Medyayı dahil et seçeneğini kapatın.',
+        studioTitle: 'Post Studio', studioLocal: 'Cihazınızda oluşturulur', studioSelect: 'Gönderiler ve konuşma',
+        studioHint: 'İstediğiniz gönderileri seçip sıralayın. Yalnızca X üzerinde yüklenen gönderiler listelenir. Yeni yanıtlar eklemek için X’te yükleyip bu aracı yeniden açın.',
+        studioSingle: 'Yalnızca bu gönderi', studioAll: 'Tümünü seç', studioStyle: 'Görünüm', studioTheme: 'Tema', studioDark: 'Siyah', studioLight: 'Açık', studioDim: 'Lacivert',
+        studioSize: 'Sayfa boyutu', studioMedia: 'Medyayı dahil et', studioStats: 'Etkileşim sayılarını göster', studioSource: 'Kaynak bağlantısını göster', studioPreview: 'Önizlemeyi güncelle', studioPNGPage: 'PNG sayfasını kaydet', studioExpanding: 'Gönderinin tam metni yükleniyor…',
+        studioMotion: 'Hareketli dışa aktarma', studioMotionHint: 'Video ve GIF’ler gönderi içinde hareket eder. Kısa klipler döngüye girer. Kayıt gerçek zamanlıdır; bu sekmeyi görünür tutun.',
+        studioDuration: 'Süre (saniye, en fazla 140)', studioAudio: 'Video sesini dahil et', studioResult: 'Önizleme', studioPNG: 'Tüm PNG sayfalarını kaydet', studioVideo: 'Video kaydet', studioCancel: 'Dışa aktarmayı iptal et',
+        studioRefresh: 'Seçiminizi uygulamak için önizlemeyi güncelleyin.', studioEmpty: 'En az bir gönderi seçin.', studioLoading: 'Gönderi hazırlanıyor', studioMediaPost: 'Medya içeren gönderi', studioMediaLarge: 'Medya tarayıcıda dışa aktarma için çok büyük (video başına 160 MB).',
+        studioUp: 'Gönderiyi yukarı taşı', studioDown: 'Gönderiyi aşağı taşı', studioTruncated: 'Bu gönderinin metni kısaltılmış. X’te Daha fazla göster’i açıp Post Studio’yu yeniden açın.', studioPages: 'sayfa',
+        studioStillWarning: 'PNG sabit bir kare kaydeder. GIF/video hareketini ve isteğe bağlı sesi korumak için Video kaydet’i kullanın. Destekleniyorsa MP4, aksi durumda WebM kaydedilir.',
+        studioClipWarning: 'Bir klip 140 saniyeyi aşıyor; video seçtiğiniz süre kadar kaydedilecek.', studioReady: 'Hazır. Kaydetmeden önce önizlemeyi kontrol edin.',
+        studioSaved: 'İndirmeler başlatıldı. Her önizlemenin kendi PNG kaydetme düğmesi var; kaydedilmiş videolar dosya bağlantılarından yeniden indirilebilir.',
+        studioRecorderError: 'Bu tarayıcı video kaydını desteklemiyor.', studioCancelled: 'Dışa aktarma iptal edildi.', studioKeepVisible: 'Sekme gizlendiği için kayıt durduruldu. Post Studio’yu görünür tutup yeniden deneyin.',
+        studioRecording: 'Kaydediliyor', studioBadDuration: '1 ile 140 saniye arasında bir süre seçin.',
+        cleanLinksTitle: 'Kopyalanan gönderi bağlantılarını temizle', cleanLinksSub: 'X / Twitter gönderi bağlantılarındaki ? sonrası parametreleri kaldırır',
+        updatesTitle: 'GitHub güncellemeleri', updatesCheck: 'Güncellemeleri denetle', updatesInstall: 'Güncellemeyi kur', updatesSetup: 'Yerel yardımcı kurulumu',
+        updatesHint: 'GitHub her gün denetlenir. Kurulumdan önce paketin sabit anahtarla imzası doğrulanır.', updatesCurrent: 'Güncel sürümü kullanıyorsunuz.', updatesAvailable: 'Yeni sürüm:',
+        updatesBusy: 'Denetleniyor…', updatesInstalling: 'İmzalı güncelleme kuruluyor…', updatesInstalled: 'Kuruldu. Eklenti yeniden başlatılıyor.', updatesError: 'Güncelleme kullanılamıyor:',
+        updatesCompanion: 'İmzalı güncellemeleri kurmak için yerel yardımcıyı kurun.', updatesSetupHint: 'Node.js gerekir. Kurulu eklenti klasöründeki native-host/install_host.bat dosyasını çalıştırıp bu eklenti kimliğini girin:',
+        privacyDesc: 'Gönderi oluşturma ve ayarlar cihazınızda kalır. Medya X/Twitter’dan alınır. Güncelleme denetimi günde bir kez herkese açık GitHub sürüm API’sine bağlanır. Gönderileriniz ve tarama geçmişiniz GitHub’a gönderilmez.'
+    }
+};
+for (const lang of SUPPORTED_LANGS) Object.assign(TRANSLATIONS[lang], STUDIO_TRANSLATIONS.en, STUDIO_TRANSLATIONS[lang]);
