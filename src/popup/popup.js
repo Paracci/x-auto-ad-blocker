@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const STORAGE_KEYS = [
         'extensionEnabled', 'adBlockEnabled', 'promotedBlockEnabled', 'blockMode',
-        'toastsEnabled', 'downloaderEnabled', 'mediaOnlyDownloader', 'filterRules',
+        'toastsEnabled', 'downloaderEnabled', 'mediaOnlyDownloader', 'cleanLinksEnabled', 'filterRules',
         'userLang', 'blockedCount', 'adMatchCount', 'promotedMatchCount',
         'adBlockedCount', 'promotedBlockedCount',
         'filteredCount', 'hiddenCount', 'downloadCount', 'blockedHandles',
@@ -82,6 +82,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         toggleToasts.checked = toasts;
         toggleDownloader.checked = downloader;
         if (toggleMediaOnly) toggleMediaOnly.checked = mediaOnly;
+        const cleanToggle = document.getElementById('toggle-clean-links');
+        if (cleanToggle) cleanToggle.checked = res.cleanLinksEnabled !== false;
         if (filterRules) filterRules.value = normalizeFilterRules(res.filterRules).join('\n');
 
         // Set language selector to stored value (or 'auto')
@@ -425,7 +427,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const payload = {};
         const booleanKeys = [
             'extensionEnabled', 'adBlockEnabled', 'promotedBlockEnabled',
-            'toastsEnabled', 'downloaderEnabled', 'mediaOnlyDownloader'
+            'toastsEnabled', 'downloaderEnabled', 'mediaOnlyDownloader', 'cleanLinksEnabled'
         ];
         booleanKeys.forEach(key => {
             if (typeof raw[key] === 'boolean') payload[key] = raw[key];

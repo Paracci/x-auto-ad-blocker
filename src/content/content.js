@@ -1041,19 +1041,8 @@
             }
         }
 
-        // 2. Process expanded photo modal (standalone action bar)
-        // We look for any role="group" with specific analytics label.
-        const photoModalActionBar = document.querySelector('.r-1kbdv8c[role="group"]');
-        if (photoModalActionBar) {
-            // Find the most relevant context. 
-            // Prefer the nearest article, but fallback to a reasonable local container if missing.
-            const modalContext = photoModalActionBar.closest('article[data-testid="tweet"]') 
-                              || photoModalActionBar.closest('[data-testid="sheetDialog"]')
-                              || photoModalActionBar.parentElement;
-            if (modalContext) {
-                addDownloadButtonToTweet(modalContext);
-            }
-        }
+        // The separate viewer toolbar is handled by post-tools.js using semantic
+        // action controls and the visible slide, rather than X's generated classes.
     }
 
     async function init() {

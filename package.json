@@ -1,0 +1,11 @@
+{
+  "name": "paracci-x-auto-ad-blocker",
+  "version": "1.12.1",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:syntax": "node scripts/check-syntax.js",
+    "build:update": "node scripts/build-update.js",
+    "build:release": "powershell -NoProfile -File scripts/build-release.ps1"
+  }
+}

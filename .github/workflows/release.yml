@@ -1,0 +1,35 @@
+name: Signed extension release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check release version and prepare signing key
+        shell: pwsh
+        env:
+          SIGNING_KEY: ${{ secrets.PARACCI_X_UPDATE_SIGNING_KEY }}
+        run: |
+          $version = (Get-Content manifest.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF -ne "refs/tags/v$version") { throw 'Run this workflow on the matching version tag.' }
+          if (-not $env:SIGNING_KEY) { throw 'Configure PARACCI_X_UPDATE_SIGNING_KEY with the existing private Ed25519 PEM.' }
+          $keyPath = Join-Path $env:RUNNER_TEMP 'x-update-signing.pem'
+          [IO.File]::WriteAllText($keyPath, $env:SIGNING_KEY)
+          "PARACCI_UPDATE_SIGNING_KEY=$keyPath" >> $env:GITHUB_ENV
+      - name: Validate and package
+        shell: pwsh
+        run: ./scripts/build-release.ps1
+      - name: Publish signed update and first-install ZIP
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content manifest.json -Raw | ConvertFrom-Json).version
+          gh release create "v$version" "dist/x-auto-ad-blocker-v$version.zip" dist/paracci-update.json dist/SHA256SUMS.txt --verify-tag --title "v$version" --notes-file RELEASE_NOTES.md
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }
