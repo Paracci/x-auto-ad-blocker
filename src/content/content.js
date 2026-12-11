@@ -1,6 +1,96 @@
 (function () {
     'use strict';
 
+    // X removed data-testid attributes and no longer assigns a role to the
+    // primary post article on detail pages. Verify each article by its status link.
+    const TWEET_SELECTOR = 'article';
+
+    function getOwningTweet(element) {
+        return element?.closest?.(TWEET_SELECTOR) || null;
+    }
+
+    function getOwnedTweetNodes(tweet, selector) {
+        return [...tweet.querySelectorAll(selector)].filter(element => getOwningTweet(element) === tweet);
+    }
+
+    function isTweetElement(tweet) {
+        return getOwnedTweetNodes(tweet, 'a[href*="/status/"]')
+            .some(link => !/\/analytics(?:[?#]|$)/.test(link.getAttribute('href') || ''));
+    }
+
+    function getTweetElements() {
+        return [...document.querySelectorAll(TWEET_SELECTOR)]
+            .filter(tweet => isTweetElement(tweet) && !tweet.parentElement?.closest(TWEET_SELECTOR));
+    }
+
+    function getTweetStatusAnchor(tweet) {
+        const links = getOwnedTweetNodes(tweet, 'a[href*="/status/"]');
+        return links.find(link => /\/status\/\d+(?:[?#]|$)/.test(link.getAttribute('href') || ''))
+            || links.find(link => !/\/analytics(?:[?#]|$)/.test(link.getAttribute('href') || ''))
+            || null;
+    }
+
+    function getTweetTextElement(tweet) {
+        return getOwnedTweetNodes(tweet, '[data-testid="tweetText"]')[0]
+            || getOwnedTweetNodes(tweet, '[dir="auto"][lang]')
+                .find(element => element.textContent.trim())
+            || null;
+    }
+
+    function getTweetAuthorInfo(tweet) {
+        const nameNode = getOwnedTweetNodes(tweet, '[data-testid="User-Name"]')[0];
+        if (nameNode) {
+            const spans = [...nameNode.querySelectorAll('span')].map(span => span.textContent.trim()).filter(Boolean);
+            const handle = spans.find(value => value.startsWith('@')) || '';
+            const displayName = spans.find(value => !value.startsWith('@')) || handle || '';
+            if (displayName || handle) return { displayName, handle };
+        }
+
+        const profileLinks = getOwnedTweetNodes(tweet, 'a[href]')
+            .filter(link => /^\/[A-Za-z0-9_]+\/?(?:[?#].*)?$/.test(link.getAttribute('href') || ''));
+        const handleLink = profileLinks.find(link => /^@[A-Za-z0-9_]+$/.test(link.textContent.trim()));
+        const displayLink = profileLinks.find(link => link.textContent.trim() && link !== handleLink);
+        const path = (profileLinks[0]?.getAttribute('href') || '').match(/^\/([A-Za-z0-9_]+)/);
+        const handle = handleLink?.textContent.trim() || (path ? '@' + path[1] : '');
+        return { displayName: displayLink?.textContent.trim() || handle, handle };
+    }
+
+    function getTweetActionBar(tweet) {
+        return getOwnedTweetNodes(tweet, '[role="group"]')
+            .find(group => group.querySelector('[data-engagement-action="reply"], [data-testid="reply"]'))
+            || null;
+    }
+
+    function getTweetMoreButton(tweet) {
+        return getOwnedTweetNodes(tweet,
+            '[data-testid="caret"], button[aria-label="Daha fazla"], button[aria-label="More"]')[0]
+            || null;
+    }
+
+    function findBlockMenuItem() {
+        const menu = document.querySelector('[role="menu"]') || document;
+        return menu.querySelector('[data-testid="block"]')
+            || [...menu.querySelectorAll('[role="menuitem"], button')].find(item => {
+                const label = (item.getAttribute('aria-label') || item.textContent || '').replace(/\s+/g, ' ').trim();
+                return /^(?:block|engelle)\b/i.test(label);
+            })
+            || null;
+    }
+
+    function findBlockDialogButton(action) {
+        const legacy = document.querySelector(action === 'confirm'
+            ? '[data-testid="confirmationSheetConfirm"]'
+            : '[data-testid="confirmationSheetCancel"]');
+        if (legacy) return legacy;
+        const dialog = document.querySelector('[role="dialog"], [role="alertdialog"]');
+        if (!dialog) return null;
+        const labels = action === 'confirm' ? /^(?:block|engelle)$/i : /^(?:cancel|iptal)$/i;
+        return [...dialog.querySelectorAll('button')].find(button => {
+            const label = (button.getAttribute('aria-label') || button.textContent || '').replace(/\s+/g, ' ').trim();
+            return labels.test(label);
+        }) || null;
+    }
+
     // =========================================================================
     // STYLES
     // =========================================================================
@@ -35,10 +125,10 @@
                 pointer-events:none!important;
                 transition:none!important;
             }
-[data-testid="download-media"]:hover > div { color:rgb(29,155,240)!important; }
-[data-testid="download-media"]:hover .r-1p0dtai { background-color:rgba(29,155,240,0.1)!important; }
-[data-testid="download-media"]:hover svg path { fill:rgb(29,155,240)!important; }
-[data-testid="download-media"] {
+[data-x-dl-wrapper]:not([data-x-dl-modern]) [data-testid="download-media"]:hover > div { color:rgb(29,155,240)!important; }
+[data-x-dl-wrapper]:not([data-x-dl-modern]) [data-testid="download-media"]:hover .r-1p0dtai { background-color:rgba(29,155,240,0.1)!important; }
+[data-x-dl-wrapper]:not([data-x-dl-modern]) [data-testid="download-media"]:hover svg path { fill:rgb(29,155,240)!important; }
+[data-x-dl-wrapper]:not([data-x-dl-modern]) [data-testid="download-media"] {
     display:flex;
     position:relative;
     flex:0 0 auto;
@@ -50,7 +140,7 @@
     cursor:pointer;
 }
 /* Keep X's hover ripple anchored to the icon, not the optional count spacer. */
-[data-testid="download-media"] > div > div:first-child {
+[data-x-dl-wrapper]:not([data-x-dl-modern]) [data-testid="download-media"] > div > div:first-child {
     position:relative;
     flex:0 0 auto;
 }
@@ -302,12 +392,12 @@
         return Boolean(context.querySelector(
             '[data-testid="tweetPhoto"], [data-testid="videoPlayer"], '
             + '[data-testid="videoComponent"], video, [data-testid$=".media"], '
-            + 'a[href*="/photo/"]'
+            + 'a[href*="/photo/"], img[src*="pbs.twimg.com/media/"]'
         ));
     }
 
     function downloadContextFor(wrapper) {
-        return wrapper.closest('article[data-testid="tweet"]')
+        return wrapper.closest(TWEET_SELECTOR)
             || wrapper.closest('[data-testid="sheetDialog"]')
             || wrapper.closest('[role="dialog"]')
             || wrapper.parentElement;
@@ -392,15 +482,9 @@
 
     function getTweetStatusId(tweetElement) {
         if (tweetElement) {
-            const timeLink = tweetElement.querySelector('time')?.closest('a[href*="/status/"]');
-            if (timeLink) {
-                const m = timeLink.getAttribute('href').match(/\/status\/(\d+)/);
-                if (m) return m[1];
-            }
-            for (const a of tweetElement.querySelectorAll('a[href*="/status/"]')) {
-                const m = a.getAttribute('href').match(/\/status\/(\d+)/);
-                if (m) return m[1];
-            }
+            const statusLink = getTweetStatusAnchor(tweetElement);
+            const match = statusLink?.getAttribute('href')?.match(/\/status\/(\d+)/);
+            if (match) return match[1];
         }
         // Fallback: Check current URL for status ID (e.g. in photo modal)
         const urlMatch = window.location.href.match(/\/status\/(\d+)/);
@@ -619,10 +703,18 @@
         // 2. Fallback to DOM Scraping (if API failed or returned nothing)
         if (mediaItems.length === 0) {
             // Images
-            const photos = tweet.querySelectorAll('[data-testid="tweetPhoto"]');
-            photos.forEach((c, i) => {
-                const img = c.querySelector('img');
-                if (img?.src && !img.src.startsWith('data:')) {
+            const photoContainers = [
+                ...getOwnedTweetNodes(tweet, '[data-testid="tweetPhoto"]'),
+                ...getOwnedTweetNodes(tweet, 'a[href*="/photo/"]')
+            ];
+            const photoImages = [...new Set(photoContainers.map(container =>
+                container.matches('img') ? container : container.querySelector('img')
+            ).filter(Boolean))];
+            if (!photoImages.length) {
+                photoImages.push(...getOwnedTweetNodes(tweet, 'img[src*="pbs.twimg.com/media/"]'));
+            }
+            photoImages.forEach((img, i) => {
+                if (img.src && !img.src.startsWith('data:')) {
                     const url = getBestImageUrl(img.src);
                     const fallbackExt = (() => {
                         try { return new URL(url).searchParams.get('format') || 'jpg'; } catch (_) { return 'jpg'; }
@@ -630,7 +722,7 @@
                     mediaItems.push({ type: 'image', url, filename: buildFilename(url, i, fallbackExt) });
                 }
             });
-            if (!photos.length) {
+            if (!photoImages.length) {
                 tweet.querySelectorAll('[data-testid$=".media"] img').forEach((img, i) => {
                     if (img?.src?.includes('pbs.twimg.com')) {
                         const url = getBestImageUrl(img.src);
@@ -751,11 +843,36 @@
         return wrapper;
     }
 
+    function createModernDownloadButton(actionBar) {
+        const wrapper = document.createElement('span');
+        wrapper.className = 'contents';
+        wrapper.setAttribute('data-x-dl-wrapper', '');
+        wrapper.setAttribute('data-x-dl-modern', '');
+        const referenceButton = actionBar.querySelector('[data-engagement-action="share"]')
+            || actionBar.querySelector('[data-engagement-action="bookmark"] button, [data-testid="bookmark"]');
+        const button = referenceButton ? referenceButton.cloneNode(true) : document.createElement('button');
+        ['id', 'data-slot', 'data-base-ui-tooltip-trigger', 'data-engagement-action',
+            'aria-haspopup', 'aria-expanded', 'aria-pressed'].forEach(attribute => button.removeAttribute(attribute));
+        button.type = 'button';
+        button.setAttribute('aria-label', i18n.t('downloaderAriaLabel'));
+        button.setAttribute('title', i18n.t('downloaderAriaLabel'));
+        button.setAttribute('data-testid', 'download-media');
+        if (!referenceButton) button.className = 'group x-engagement-button transition-colors hover:text-brand text-secondary';
+        const icon = '<svg fill="currentColor" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">'
+            + '<path d="M12 16.59l-5.7-5.7 1.41-1.42L11 12.76V3h2v9.76l3.3-3.3 1.41 1.42L12 16.59zM3 21v-3.5h2V19h14v-1.5h2V21H3z"></path>'
+            + '</svg>';
+        const pill = button.querySelector('.x-engagement-pill');
+        if (pill) pill.innerHTML = icon;
+        else button.innerHTML = '<span class="x-engagement-pill h-9 w-9 justify-center px-0 before:bg-brand/10">' + icon + '</span>';
+        wrapper.appendChild(button);
+        return wrapper;
+    }
+
     function addDownloadButtonToTweet(tweet) {
         // If downloader or extension is disabled, mark as processed but don't inject
         if (!settings.extensionEnabled || !settings.downloaderEnabled) return;
         
-        const actionBar = tweet.querySelector('[role="group"]');
+        const actionBar = getTweetActionBar(tweet);
         if (!actionBar) return;
 
         // Prevent double injection if multiple triggers find the same action bar
@@ -772,20 +889,23 @@
 
         // Detect SVG class and COLOR from an existing sibling button to match page style.
         // Post page uses larger icons, homeUses smaller. Photo view uses white instead of gray.
+        const modernActionBar = Boolean(actionBar.querySelector('[data-engagement-action="reply"]'));
         const sibSvg = actionBar.querySelector('button svg, a svg');
         const sibClass = sibSvg ? sibSvg.getAttribute('class') : null;
         const sibBtnDiv = sibSvg?.closest('div[dir="ltr"]');
         const iconColor = sibBtnDiv ? window.getComputedStyle(sibBtnDiv).color : null;
         
         // Match wrapper class of the bookmark button so spacing is identical
-        const bookmarkEl = actionBar.querySelector('[data-testid="bookmark"]');
+        const bookmarkEl = actionBar.querySelector('[data-engagement-action="bookmark"] button, [data-testid="bookmark"]');
         const bookmarkWrapperClass = bookmarkEl?.parentElement?.className || 'css-175oi2r r-18u37iz r-1h0z5md r-1wron08';
         
         // r-13awgt0 = post/photo view: every sibling button has a count-label spacer div.
         const hasCountSpacer = bookmarkWrapperClass.includes('r-13awgt0');
         
-        const wrapper = createDownloadButton(sibClass, bookmarkWrapperClass, hasCountSpacer, iconColor);
-        wrapper.setAttribute('data-x-dl-wrapper', '');  // marker for toggle visibility
+        const wrapper = modernActionBar
+            ? createModernDownloadButton(actionBar)
+            : createDownloadButton(sibClass, bookmarkWrapperClass, hasCountSpacer, iconColor);
+        wrapper.setAttribute('data-x-dl-wrapper', '');
         const btn = wrapper.querySelector('[data-testid="download-media"]');
         
         btn.addEventListener('click', e => {
@@ -794,9 +914,17 @@
         });
 
         // Insert before bookmark or at the end
-        const bookmarkWrapper = actionBar.querySelector('[data-testid="bookmark"]')?.parentElement;
-        if (bookmarkWrapper && bookmarkWrapper.parentElement === actionBar) {
+        const bookmarkWrapper = modernActionBar
+            ? bookmarkEl?.closest('[data-engagement-action="bookmark"]')?.parentElement
+            : bookmarkEl?.parentElement;
+        const shareButton = actionBar.querySelector('[data-engagement-action="share"]');
+        const trailingActions = modernActionBar ? shareButton?.parentElement : actionBar;
+        if (modernActionBar && trailingActions && bookmarkWrapper?.parentElement === trailingActions) {
+            trailingActions.insertBefore(wrapper, bookmarkWrapper);
+        } else if (bookmarkWrapper && bookmarkWrapper.parentElement === actionBar) {
             actionBar.insertBefore(wrapper, bookmarkWrapper);
+        } else if (modernActionBar && trailingActions && shareButton?.parentElement === trailingActions) {
+            trailingActions.insertBefore(wrapper, shareButton);
         } else {
             const shareWrapper = actionBar.querySelector('[style*="inline-grid"]');
             shareWrapper ? actionBar.insertBefore(wrapper, shareWrapper) : actionBar.appendChild(wrapper);
@@ -820,15 +948,15 @@
     function tweetHasLabel(tweetElement, labels) {
         return [...tweetElement.querySelectorAll('span')].some(span => {
             if (!labels.includes(normalizeLabelText(span.textContent))) return false;
-            if (span.closest('[data-testid="tweetText"]')) return false;
+            if (getTweetTextElement(tweetElement)?.contains(span)) return false;
 
-            const owningTweet = span.closest('article[data-testid="tweet"]');
+            const owningTweet = getOwningTweet(span);
             return owningTweet === tweetElement;
         });
     }
 
     function resetTweetProcessingState(scope = 'all') {
-        for (const tweet of document.querySelectorAll('article[data-testid="tweet"]')) {
+        for (const tweet of getTweetElements()) {
             if (scope === 'all' || scope === 'ad') delete tweet.dataset.adProcessed;
             if (scope === 'all' || scope === 'promoted') delete tweet.dataset.promotedProcessed;
             if (scope === 'all' || scope === 'filter') delete tweet.dataset.filterProcessed;
@@ -839,8 +967,9 @@
         const rules = normalizeFilterRules(settings.filterRules);
         if (!rules.length) return false;
 
-        const tweetText = tweetElement.querySelector('[data-testid="tweetText"]')?.textContent || '';
-        const authorText = tweetElement.querySelector('[data-testid="User-Name"]')?.textContent || '';
+        const tweetText = getTweetTextElement(tweetElement)?.textContent || '';
+        const author = getTweetAuthorInfo(tweetElement);
+        const authorText = author.displayName + ' ' + author.handle;
         const haystack = `${tweetText} ${authorText}`.replace(/\s+/g, ' ').trim().toLowerCase();
         return rules.some(rule => haystack.includes(rule.toLowerCase()));
     }
@@ -944,15 +1073,9 @@
 
         let displayName = '@Sponsored'; // fallback; overwritten by real name below
         let handle = null;
-        const userNameEl = tweetElement.querySelector('[data-testid="User-Name"]');
-        if (userNameEl) {
-            const spans = userNameEl.querySelectorAll('span');
-            if (spans.length) displayName = spans[0].textContent.trim();
-            for (const s of spans) {
-                const t = s.textContent.trim();
-                if (t.startsWith('@') && t.length > 1) { handle = t; break; }
-            }
-        }
+        const author = getTweetAuthorInfo(tweetElement);
+        displayName = author.displayName || displayName;
+        handle = author.handle || handle;
 
         tweetElement.style.transition = 'opacity .2s ease-out';
         tweetElement.style.opacity = '0';
@@ -961,25 +1084,23 @@
         try {
             let moreBtn = null;
             for (let i = 0; i < 10 && !moreBtn; i++) {
-                moreBtn = tweetElement.querySelector('[data-testid="caret"]')
-                    || tweetElement.querySelector('[aria-label="Daha fazla"]')
-                    || tweetElement.querySelector('[aria-label="More"]');
+                moreBtn = getTweetMoreButton(tweetElement);
                 if (!moreBtn) await sleep(200);
             }
             if (moreBtn) {
                 moreBtn.click();
                 let blockItem = null;
-                for (let i = 0; i < 10 && !blockItem; i++) { await sleep(200); blockItem = document.querySelector('[data-testid="block"]'); }
+                for (let i = 0; i < 10 && !blockItem; i++) { await sleep(200); blockItem = findBlockMenuItem(); }
                 if (blockItem) {
                     blockItem.click();
                     let confirmBtn = null;
-                    for (let i = 0; i < 10 && !confirmBtn; i++) { await sleep(200); confirmBtn = document.querySelector('[data-testid="confirmationSheetConfirm"]'); }
+                    for (let i = 0; i < 10 && !confirmBtn; i++) { await sleep(200); confirmBtn = findBlockDialogButton('confirm'); }
                     if (confirmBtn) {
                         confirmBtn.click();
                         showToast(`${i18n.t('toastBlocked')} <b>${escapeHtml(displayName)}</b>`, 'block', '#1da1f2');
                         recordBlockedAccount(handle, displayName, reason);
                     } else {
-                        const cancel = document.querySelector('[data-testid="confirmationSheetCancel"]');
+                        const cancel = findBlockDialogButton('cancel');
                         if (cancel) cancel.click();
                     }
                 } else { document.body.click(); }
@@ -1003,7 +1124,7 @@
         if (isBlocking) return;
         
         // 1. Process regular tweets in the feed
-        for (const tweet of document.querySelectorAll('article[data-testid="tweet"]')) {
+        for (const tweet of getTweetElements()) {
             addDownloadButtonToTweet(tweet);
             if (!settings.extensionEnabled) {
                 tweet.dataset.adProcessed = 'true';
@@ -1060,7 +1181,7 @@
                     const element = node.nodeType === Node.ELEMENT_NODE
                         ? node
                         : node.parentElement;
-                    const tweet = element?.closest?.('article[data-testid="tweet"]');
+                    const tweet = getOwningTweet(element);
                     if (!tweet) continue;
                     delete tweet.dataset.adProcessed;
                     delete tweet.dataset.promotedProcessed;
@@ -1076,9 +1197,9 @@
     }
 
     function waitForFirstTweet(cb) {
-        if (document.querySelector('article[data-testid="tweet"]')) { cb(); return; }
+        if (getTweetElements().length) { cb(); return; }
         const o = new MutationObserver(() => {
-            if (document.querySelector('article[data-testid="tweet"]')) { o.disconnect(); cb(); }
+            if (getTweetElements().length) { o.disconnect(); cb(); }
         });
         o.observe(document.body, { childList: true, subtree: true });
         setTimeout(() => { o.disconnect(); cb(); }, 3000);

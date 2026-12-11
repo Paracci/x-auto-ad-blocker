@@ -2,7 +2,7 @@
 
 A Chrome extension that detects sponsored posts on X (formerly Twitter), optionally hides or permanently blocks their accounts, downloads original media, and turns posts or conversations into shareable images and videos.
 
-**Current release: v1.12.1** · [Download the latest release](https://github.com/Paracci/x-auto-ad-blocker/releases/latest) · [Update and publishing guide](UPDATING.md)
+**Current release: v1.12.2** · [Download the latest release](https://github.com/Paracci/x-auto-ad-blocker/releases/latest) · [Update and publishing guide](UPDATING.md)
 
 ### 🌐 [Live Demo & Showcase](https://paracci.github.io/x-auto-ad-blocker/)
 Explore the interactive landing page to see the premium UI and features in action: **[paracci.github.io/x-auto-ad-blocker](https://paracci.github.io/x-auto-ad-blocker/)**
@@ -17,7 +17,13 @@ Unlike traditional ad blockers that rely on network filters, this extension can 
 
 ## ✨ Features
 
-### New in v1.12.1 — Post Studio, clean links and signed updates
+### New in v1.12.2 — X layout compatibility
+- **Restored post controls:** Main posts, detail pages, and replies are found by their status links even when X omits `data-testid` and an ARIA role.
+- **Native-matching download button:** The downloader reuses X's Share/Bookmark styling and hover effect across the current post layouts.
+- **Current-photo download:** The expanded photo viewer's dialog layout is supported, and the download control saves the active slide beside Share.
+- **Post Studio on main posts:** The export action now appears on primary posts as well as replies.
+
+### Features introduced in v1.12.1 — Post Studio, clean links and signed updates
 - **Current-photo download:** the expanded photo viewer includes a separate download control for the active slide, saved at original resolution.
 - **Clean copied links:** X's native Copy link and copied text remove the query/hash from X/Twitter status URLs. Search links and unrelated URLs are preserved. Can be disabled in Settings.
 - **Post Studio:** use the export icon beside a post's More menu, including text-only posts. Select/reorder loaded posts for a conversation, choose a theme, preview and save bounded PNG pages. Multi-photo layouts preserve every image without cropping. Videos/GIFs can remain animated inside MP4/WebM post compositions, with optional audio.
@@ -62,7 +68,7 @@ Unlike traditional ad blockers that rely on network filters, this extension can 
 - **X-Themed UI:** A clean, dark popup styled to match X's native design language — pure black background, X's exact blue accent (`#1d9bf0`), pill buttons, and animated status indicators.
 
 ### 🎨 UI & Notifications
-- **Adaptive Action Bar Integration:** The download button dynamically reads SVG icon and wrapper classes from sibling buttons, automatically matching size and spacing on every page type with no hardcoded layout logic.
+- **Adaptive Action Bar Integration:** The download button reuses X's native Share/Bookmark button styling and hover effect, recognizes current semantic actions, and retains support for older test-ID layouts.
 - **Stacked Toast Notifications:** Multiple toasts can appear simultaneously without overwriting each other — each slides in from the bottom-right and dismisses itself after 3.5 seconds. Can be disabled from the popup.
 
 ---
@@ -70,10 +76,10 @@ Unlike traditional ad blockers that rely on network filters, this extension can 
 ## 🛠️ How It Works
 
 ### Ad Blocking
-1. The script waits for the first `article[data-testid="tweet"]` to appear, then starts a debounced `MutationObserver` on `document.body`.
+1. The script waits for an `<article>` with a status link. It supports X's legacy `data-testid` markers and current articles with or without an ARIA role, then starts a debounced `MutationObserver` on `document.body`.
 2. It scans exact `<span>` labels outside of tweet text. Regular ad labels are controlled by the ad-block switch; promoted-post labels are controlled by the optional promoted-post switch. Supported localized labels follow the same settings.
 3. It applies any personal filter rules to the post text and author handle. Filter matches are hidden locally and never block an account.
-4. For ad/promoted matches, **Hide post only** removes the post locally, while **Block account on X** clicks the 3-dot caret (`[data-testid="caret"]`), then X's Block → Confirm flow.
+4. For ad/promoted matches, **Hide post only** removes the post locally, while **Block account on X** opens the post's More menu through its test ID or accessible label, then follows X's Block → Confirm flow.
 5. It hides the processed tweet, records the advertiser's `@handle` and detection category in `chrome.storage.local`, and resets.
 
 ### Deduplication
