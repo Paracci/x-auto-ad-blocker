@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "__MSG_extensionName__",
-    "version": "1.12.2",
+    "version": "1.12.3",
     "description": "__MSG_extensionDescription__",
     "default_locale": "en",
     "permissions": [
@@ -54,8 +54,10 @@
             "js": [
                 "src/i18n/translations.js",
                 "src/i18n/studio-translations.js",
-                "src/content/content.js",
                 "src/shared/post-model.js",
+                "src/shared/tweet-media.js",
+                "src/content/video-capture.js",
+                "src/content/content.js",
                 "src/content/post-expansion.js",
                 "src/content/post-tools.js"
             ],

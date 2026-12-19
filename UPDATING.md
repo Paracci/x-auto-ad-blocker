@@ -15,7 +15,7 @@ Updates retain the unpacked folder and extension identity. Git checkouts deliber
 
 ## Publishing
 
-The pinned public key is `native-host/update-public-key.pem`. The private Ed25519 key belongs outside the repository; never distribute it. On this developer machine the initial key was generated under `%USERPROFILE%\.paracci\signing\x-auto-ad-blocker-ed25519.pem`.
+The pinned public key is `native-host/update-public-key.pub` in PEM-encoded SPKI format. The `.pub` extension avoids Chrome's key-file warning. Keep the private Ed25519 key outside the repository and never distribute it.
 
 For local builds, set `PARACCI_UPDATE_SIGNING_KEY` to that private PEM path, then run `npm run build:release`. The build validates syntax, tests, signatures, hashes and manifest resources. `dist/` contains the first-install ZIP, `paracci-update.json` and `SHA256SUMS.txt`. Packages use exact working-tree bytes; build from the reviewed release commit in a clean checkout for publication.
 

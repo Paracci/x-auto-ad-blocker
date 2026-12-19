@@ -32,16 +32,20 @@
     }
     function apiMedia(data) {
         if (!data || typeof data !== 'object') return [];
-        const details = data.mediaDetails?.length ? data.mediaDetails : [
-            ...(data.photos || []).map(p => ({ ...p, type: 'photo', media_url_https: p.url })),
+        const details = Array.isArray(data.mediaDetails) && data.mediaDetails.length ? data.mediaDetails : [
+            ...(Array.isArray(data.photos) ? data.photos : []).filter(Boolean).map(p => ({ ...p, type: 'photo', media_url_https: p.url })),
             ...(data.video ? [{ type: data.video.isGif ? 'animated_gif' : 'video', video_info: { variants: data.video.variants }, media_url_https: data.video.poster }] : [])
         ];
-        return details.map(m => {
+        return details.filter(Boolean).map(m => {
             if (m.type === 'photo') {
                 const url = mediaURL(m.media_url_https || m.media_url || m.url, true);
                 return url && { type: 'image', url, width: m.original_info?.width || m.width, height: m.original_info?.height || m.height };
             }
-            const variants = (m.video_info?.variants || []).filter(v => (v.content_type || v.type) === 'video/mp4' && mediaURL(v.url || v.src));
+            const variants = (Array.isArray(m.video_info?.variants) ? m.video_info.variants : []).filter(v => {
+                if (!v || (v.content_type || v.type) !== 'video/mp4') return false;
+                const url = mediaURL(v.url || v.src);
+                return url && new URL(url).hostname === 'video.twimg.com';
+            });
             variants.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
             const url = variants[0] && mediaURL(variants[0].url || variants[0].src);
             return url && { type: m.type === 'animated_gif' || url.includes('/tweet_video/') ? 'gif' : 'video', url, poster: mediaURL(m.media_url_https || m.media_url), width: m.original_info?.width, height: m.original_info?.height };

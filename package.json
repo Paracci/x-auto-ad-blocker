@@ -1,6 +1,6 @@
 {
   "name": "paracci-x-auto-ad-blocker",
-  "version": "1.12.2",
+  "version": "1.12.3",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.js",

@@ -1,11 +1,7 @@
 // background.js — Service Worker
 // Content scripts can't fetch cross-origin URLs even with host_permissions
 // due to CORS. Background service workers are exempt from CORS restrictions.
-importScripts('../shared/post-model.js', 'updates.js');
-
-// The token value X's embed widget uses. If X starts validating tokens more
-// strictly this will be the first thing to change — update it here.
-const SYNDICATION_TOKEN = 'x';
+importScripts('../shared/post-model.js', '../shared/syndication.js', 'updates.js');
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
@@ -38,25 +34,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
     }
     if (message.type === 'FETCH_TWEET_DATA') {
-        const { statusId } = message;
-
-        if (!statusId || !/^\d+$/.test(statusId)) {
+        const url = XSyndication.syndicationURL(message.statusId);
+        if (!url) {
             sendResponse({ ok: false, error: 'Invalid status ID' });
             return false;
         }
 
-        const url = `https://cdn.syndication.twimg.com/tweet-result?id=${statusId}&lang=en&token=${SYNDICATION_TOKEN}`;
-
         fetch(url, {
             signal: AbortSignal.timeout(20000),
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (compatible; TwitterEmbedWidget/1.0)'
-            }
+            credentials: 'omit',
+            headers: { Accept: 'application/json' }
         })
             .then(res => {
-                if (res.status === 404) throw new Error('Tweet not found (deleted or private)');
+                if (res.status === 404) throw new Error('Post unavailable for embedding');
                 if (res.status === 429) throw new Error('Rate limited by X — please wait a moment');
-                if (res.status === 403) throw new Error('Access denied — the syndication token may have changed');
+                if (res.status === 403) throw new Error('X denied access to the embed data');
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return res.json();
             })

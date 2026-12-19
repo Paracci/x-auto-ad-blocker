@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '..');
 const keyFile = process.env.PARACCI_UPDATE_SIGNING_KEY;
 if (!keyFile) throw new Error('Set PARACCI_UPDATE_SIGNING_KEY to the private Ed25519 PEM outside this repository.');
 const key = crypto.createPrivateKey(fs.readFileSync(keyFile));
-const publicKey = fs.readFileSync(path.join(root, 'native-host/update-public-key.pem'));
+const publicKey = fs.readFileSync(path.join(root, 'native-host/update-public-key.pub'));
 if (crypto.createPublicKey(key).export({ type: 'spki', format: 'pem' }) !== crypto.createPublicKey(publicKey).export({ type: 'spki', format: 'pem' })) throw new Error('Signing key does not match the installed trust root.');
 function walk(name) {
     const target = path.join(root, name);

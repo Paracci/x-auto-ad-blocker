@@ -1,5 +1,5 @@
 'use strict';
-// Protocol 1 bootstrap: this file and update-public-key.pem are deliberately
+// Protocol 1 bootstrap: this file and update-public-key.pub are deliberately
 // excluded from automatic updates. Trust-root changes require a manual install.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -151,7 +151,7 @@ function install(root, data, { afterWrite } = {}) {
     });
 }
 
-function createUpdater({ root, request, publicKey = fs.readFileSync(path.join(__dirname, 'update-public-key.pem')) }) {
+function createUpdater({ root, request, publicKey = fs.readFileSync(path.join(__dirname, 'update-public-key.pub')) }) {
     let candidate = null;
     let pending = null;
     async function check() {

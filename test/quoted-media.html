@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'none'">
+    <title>Quoted media download fixture</title>
+</head>
+<body>
+    <article>
+        <div data-testid="tweetText">Comment on the quoted post</div>
+        <div role="link" tabindex="0">
+            <div data-testid="User-Name">Quoted author</div>
+            <a href="/quoted/status/456">Quoted timestamp</a>
+            <div data-testid="tweetText">Quoted post</div>
+            <div data-testid="tweetPhoto">
+                <a href="/quoted/status/456/photo/1"><img src="https://pbs.twimg.com/media/fixture.jpg?format=jpg&amp;name=small" alt="Quoted photo"></a>
+            </div>
+        </div>
+        <a href="/author/status/123"><time>Post time</time></a>
+        <div role="group">
+            <span><button data-engagement-action="reply">Reply</button></span>
+            <span><button data-engagement-action="share">Share</button></span>
+        </div>
+    </article>
+    <article>
+        <a href="/author/status/789"><time>Post time</time></a>
+        <div data-testid="tweetPhoto"><img src="https://pbs.twimg.com/media/main.png" alt="Main photo"></div>
+        <div role="link" tabindex="0">
+            <div data-testid="tweetText">Another quoted post</div>
+            <div data-testid="tweetPhoto"><img src="https://pbs.twimg.com/media/other.jpg" alt="Other quoted photo"></div>
+        </div>
+        <div role="group">
+            <span><button data-engagement-action="reply">Reply</button></span>
+            <span><button data-engagement-action="share">Share</button></span>
+        </div>
+    </article>
+    <output id="result">Waiting for download</output>
+    <script src="quoted-media-fixture.js"></script>
+    <script src="../src/i18n/translations.js"></script>
+    <script src="../src/shared/post-model.js"></script>
+    <script src="../src/shared/tweet-media.js"></script>
+    <script src="../src/content/video-capture.js"></script>
+    <script src="../src/content/content.js"></script>
+</body>
+</html>

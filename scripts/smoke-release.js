@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), os = require('node:o
 const { verify, install, recover } = require('../native-host/app-updater');
 const root = path.resolve(__dirname, '..');
 const bytes = fs.readFileSync(path.join(root, 'dist/paracci-update.json'));
-const data = verify(bytes, fs.readFileSync(path.join(root, 'native-host/update-public-key.pem')), '1.11.0');
+const data = verify(bytes, fs.readFileSync(path.join(root, 'native-host/update-public-key.pub')), '1.11.0');
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'paracci-x-release-'));
 try {
     fs.writeFileSync(path.join(temporary, 'manifest.json'), JSON.stringify({ manifest_version: 3, version: '1.11.0' }));
@@ -18,5 +18,5 @@ try {
 } finally {
     const resolved = path.resolve(temporary);
     if (!resolved.startsWith(path.resolve(os.tmpdir()) + path.sep) || !path.basename(resolved).startsWith('paracci-x-release-')) throw new Error('Unexpected temporary path.');
-    fs.rmSync(resolved, { recursive: true, force: true });
+    fs.rmSync(resolved, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }

@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { cleanURL, cleanText, mediaURL, apiMedia, mediaGrid } = require('../src/shared/post-model');
 test('clean only exact X/Twitter post URLs, preserve surrounding punctuation and other URLs', () => {
-    assert.equal(cleanURL('https://x.com/M0ATH/status/2115746284686786727?a=m5qiiSXaEMvZfI5p0Mo&s=20'), 'https://x.com/M0ATH/status/2115746284686786727');
+    assert.equal(cleanURL('https://x.com/exampleuser/status/1234567890123456789?a=sample&s=20'), 'https://x.com/exampleuser/status/1234567890123456789');
     assert.equal(cleanText('(https://x.com/a/status/123?s=20), https://twitter.com/i/web/status/456?x=1.'), '(https://x.com/a/status/123), https://twitter.com/i/web/status/456.');
     assert.equal(cleanURL('https://x.com/a/status/123/photo/2?s=20'), 'https://x.com/a/status/123/photo/2');
     for (const url of ['https://x.com/search?q=test', 'https://x.com/a/status/123/analytics?x=1', 'https://x.com.evil.com/a/status/123?s=20', 'https://example.com/?q=x', 'javascript:alert(1)']) assert.equal(cleanURL(url), url);

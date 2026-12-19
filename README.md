@@ -2,7 +2,7 @@
 
 A Chrome extension that detects sponsored posts on X (formerly Twitter), optionally hides or permanently blocks their accounts, downloads original media, and turns posts or conversations into shareable images and videos.
 
-**Current release: v1.12.2** · [Download the latest release](https://github.com/Paracci/x-auto-ad-blocker/releases/latest) · [Update and publishing guide](UPDATING.md)
+**Current release: v1.12.3** · [Download the latest release](https://github.com/Paracci/x-auto-ad-blocker/releases/latest) · [Update and publishing guide](UPDATING.md)
 
 ### 🌐 [Live Demo & Showcase](https://paracci.github.io/x-auto-ad-blocker/)
 Explore the interactive landing page to see the premium UI and features in action: **[paracci.github.io/x-auto-ad-blocker](https://paracci.github.io/x-auto-ad-blocker/)**
@@ -16,6 +16,11 @@ Unlike traditional ad blockers that rely on network filters, this extension can 
 ---
 
 ## ✨ Features
+
+### New in v1.12.3 — Quoted media downloads
+- Download visible quoted-post media when the main post has none.
+- Derive X embed tokens per status and fall back to visible media when embed access is denied.
+- Keep the updater's public key in a Chrome-compatible `.pub` file.
 
 ### New in v1.12.2 — X layout compatibility
 - **Restored post controls:** Main posts, detail pages, and replies are found by their status links even when X omits `data-testid` and an ARIA role.
@@ -46,7 +51,7 @@ Unlike traditional ad blockers that rely on network filters, this extension can 
 ### 📥 Media Downloader
 - **Download Button:** A native-looking download button is injected into tweet action bars, perfectly matching X's icon size, spacing, and hover ripple effect across all page types (Home, Post, Comment, Quote-Reply).
 - **Media-Only Display:** By default the button appears only when a post contains downloadable media; an opt-out setting restores the button on text-only posts.
-- **Video Downloads:** Fetches the highest-bitrate MP4 variant using X's Syndication API — no blob URL hacks, no network interception required.
+- **Video Downloads:** Selects the highest-bitrate MP4 from X's embed data. If X exposes only a playable blob URL, the visible video can be recorded as WebM in real time.
 - **GIF Downloads:** Converts X's looping MP4 GIF media to an actual GIF using the offscreen encoder, with a correctly named MP4 fallback if conversion fails.
 - **Image Downloads:** Downloads full-resolution images (`?name=orig`) from tweets, including multi-photo posts.
 - **Clean Filenames:** Strips any pre-existing extension from the URL basename before appending the target extension, preventing double-extension bugs like `video.mp4.mp4`.
@@ -88,9 +93,9 @@ The blocked counter reflects **unique advertisers**, not total block events. Eac
 ### Media Downloader
 1. By default, the extension injects the button only after a tweet's media DOM has appeared. The Settings page can opt back into showing it on text-only posts.
 2. On button click, the extension extracts the tweet's **Status ID** from the timestamp anchor link.
-3. It sends the Status ID to the **background service worker**, which fetches `https://cdn.syndication.twimg.com/tweet-result?id={STATUS_ID}` — a public endpoint used by X's own embed widgets. The service worker is used because content scripts cannot fetch this cross-origin URL directly due to CORS restrictions.
-4. Specific HTTP errors are surfaced clearly: 404 (deleted/private), 429 (rate limited), 403 (token change).
-5. The response contains all video variants with bitrates. The extension picks the **highest-bitrate MP4**.
+3. The **background service worker** requests X's public embed endpoint with a token derived from the Status ID, following the embed widget's token calculation.
+4. If embed data is unavailable, the extension checks media already exposed in the post. When the main post has no media, it also checks the quoted post. It can record a finite, playable blob-backed video as WebM in real time. Click the download button again to cancel recording.
+5. When the response contains video variants with bitrates, the extension picks the **highest-bitrate MP4**. Browser restrictions can prevent capture of some videos.
 6. The file is fetched as a blob and downloaded via a temporary `<a download>` element. The download counter in `chrome.storage.local` is then incremented.
 
 ### Post Studio

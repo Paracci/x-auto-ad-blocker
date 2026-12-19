@@ -8,11 +8,11 @@ function fixture(overrides = {}) {
     return { protocol: 1, repository: 'Paracci/x-auto-ad-blocker', version: '1.13.0', files, ...overrides };
 }
 function sign(data, key = pair.privateKey) { const bytes = Buffer.from(JSON.stringify(data)); return Buffer.from(JSON.stringify({ payload: bytes.toString('base64'), signature: crypto.sign(null, bytes, key).toString('base64') })); }
-function root(t) { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'paracci-x-update-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ manifest_version: 3, version: '1.12.0' })); return dir; }
+function root(t) { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'paracci-x-update-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })); fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ manifest_version: 3, version: '1.12.0' })); return dir; }
 test('valid signed package, version comparison and immutable trust roots', () => {
     assert.equal(verify(sign(fixture()), pair.publicKey, '1.12.0').version, '1.13.0');
     assert.equal(compare('1.12.10', '1.12.9'), 1);
-    for (const name of ['../manifest.json', 'src/../x.js', 'C:/x', 'native-host/app-updater.js', 'native-host/update-public-key.pem', 'native-host/update-bootstrap.js', '.git/config']) assert.equal(allowed(name), false, name);
+    for (const name of ['../manifest.json', 'src/../x.js', 'C:/x', 'native-host/app-updater.js', 'native-host/update-public-key.pem', 'native-host/update-public-key.pub', 'native-host/update-bootstrap.js', '.git/config']) assert.equal(allowed(name), false, name);
 });
 test('reject tampering, foreign signer/repository, downgrade, bad hashes and incomplete package', () => {
     const other = crypto.generateKeyPairSync('ed25519');

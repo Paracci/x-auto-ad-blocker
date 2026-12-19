@@ -24,7 +24,8 @@
     }
 
     function getTweetStatusAnchor(tweet) {
-        const links = getOwnedTweetNodes(tweet, 'a[href*="/status/"]');
+        const links = getOwnedTweetNodes(tweet, 'a[href*="/status/"]')
+            .filter(link => !XTweetMedia.isQuotedNode(link, tweet));
         return links.find(link => /\/status\/\d+(?:[?#]|$)/.test(link.getAttribute('href') || ''))
             || links.find(link => !/\/analytics(?:[?#]|$)/.test(link.getAttribute('href') || ''))
             || null;
@@ -146,6 +147,9 @@
 }
 [data-testid="download-media"][data-loading="true"] {
     opacity:0.35!important; pointer-events:none!important;
+}
+[data-testid="download-media"][data-recording="true"] {
+    opacity:0.8!important; pointer-events:auto!important;
 }
         `;
         (document.head || document.documentElement).appendChild(style);
@@ -504,15 +508,6 @@
     // =========================================================================
 
     /**
-     * Returns true if the URL points to a Twitter GIF (tweet_video path).
-     * GIFs on X are looping, silent MP4 files stored at:
-     *   https://video.twimg.com/tweet_video/FILENAME.mp4
-     */
-    function isGifUrl(url) {
-        return url.includes('video.twimg.com/tweet_video/');
-    }
-
-    /**
      * Builds a clean filename from a media URL.
      * Strips any existing extension from the basename, then appends the
      * desired extension - preventing double-extension bugs like "foo.mp4.mp4".
@@ -529,26 +524,7 @@
         }
     }
 
-    function getBestImageUrl(src) {
-        try {
-            const u = new URL(src);
-            if (u.hostname === 'pbs.twimg.com') {
-                if (!u.searchParams.has('format')) {
-                    const ext = u.pathname.split('.').pop().toLowerCase();
-                    const fmt = ['png', 'webp', 'gif'].includes(ext) ? ext : 'jpg';
-                    u.searchParams.set('format', fmt);
-                }
-                u.searchParams.set('name', 'orig');
-                return u.toString();
-            }
-        } catch (_) { }
-        return src;
-    }
-
-    // =========================================================================
-    // SYNDICATION API - via background service worker (CORS-free)
-    // =========================================================================
-
+    // Fetch public embed data through the extension service worker.
     function fetchTweetDataViaBackground(statusId) {
         return new Promise((resolve, reject) => {
             // Guard: chrome.runtime can become undefined if the extension context
@@ -575,56 +551,17 @@
         });
     }
 
-    async function getVideoUrlFromSyndication(statusId) {
-        const data = await fetchTweetDataViaBackground(statusId);
-
-        let variants = null;
-
-        // PRIORITY: mediaDetails[].video_info.variants includes bitrate per variant.
-        // data.video.variants does NOT include bitrate, so sorting by quality is impossible.
-        // Always prefer mediaDetails when available; fall back to video.variants for GIFs
-        // (tweet_video path) which only ever have one variant and no bitrate anyway.
-        if (data?.mediaDetails?.length) {
-            for (const media of data.mediaDetails) {
-                if (media?.video_info?.variants?.length) {
-                    variants = media.video_info.variants.map(v => ({
-                        type: v.content_type,
-                        src: v.url,
-                        bitrate: v.bitrate
-                    }));
-                    break;
-                }
-            }
-        }
-
-        // Fallback: data.video.variants (no bitrate info - GIFs / edge cases)
-        if (!variants?.length && data?.video?.variants?.length) {
-            variants = data.video.variants;
-        }
-
-        if (!variants?.length) {
-            return null;
-        }
-
-        // Keep only MP4s (skip HLS m3u8)
-        const mp4s = variants.filter(v =>
-            (v.type === 'video/mp4' || v.content_type === 'video/mp4') &&
-            v.src?.includes('video.twimg.com')
-        );
-
-        if (!mp4s.length) {
-            return null;
-        }
-
-        // Sort by bitrate descending (GIFs have no bitrate - only one variant anyway)
-        mp4s.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
-        const best = mp4s[0];
-        return best.src;
+    // File downloads
+    function saveBlob(blob, filename) {
+        const blobUrl = URL.createObjectURL(blob);
+        const a = Object.assign(document.createElement('a'), {
+            href: blobUrl, download: filename, style: 'display:none'
+        });
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
     }
-
-    // =========================================================================
-    // FILE DOWNLOAD
-    // =========================================================================
 
     async function downloadFile(url, filename) {
         try {
@@ -634,18 +571,10 @@
             const sizeKB = (blob.size / 1024).toFixed(1);
 
             if (blob.size < 10_000) {
-                const preview = await blob.text();
                 throw new Error(`Too small (${sizeKB} KB)`);
             }
 
-            const blobUrl = URL.createObjectURL(blob);
-            const a = Object.assign(document.createElement('a'), {
-                href: blobUrl, download: filename, style: 'display:none'
-            });
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+            saveBlob(blob, filename);
             return true;
         } catch (err) {
             window.open(url, '_blank');
@@ -657,97 +586,87 @@
     // DOWNLOAD HANDLER
     // =========================================================================
 
+    const activeRecordings = new WeakMap();
+
     async function downloadTweetMedia(tweet, button) {
+        if (button.hasAttribute('data-loading')) {
+            activeRecordings.get(button)?.abort();
+            return;
+        }
         button.setAttribute('data-loading', 'true');
+        try {
+            await downloadTweetMediaContent(tweet, button);
+        } catch (_) {
+            showToast(i18n.t('toastDownloadFailed'), 'warning', '#657786');
+        } finally {
+            button.removeAttribute('data-loading');
+        }
+    }
+
+    async function downloadTweetMediaContent(tweet, button) {
         const statusId = getTweetStatusId(tweet);
         const mediaItems = [];
+        let quotedData;
 
         if (statusId) {
             try {
                 const data = await fetchTweetDataViaBackground(statusId);
-                
-                // 1. Process Media from API (Most Accurate)
-                if (data?.mediaDetails?.length) {
-                    data.mediaDetails.forEach((m, i) => {
-                        if (m.type === 'video' || m.type === 'animated_gif') {
-                            const variants = m.video_info?.variants || [];
-                            const mp4s = variants.filter(v => (v.content_type === 'video/mp4' || v.type === 'video/mp4') && v.url?.includes('video.twimg.com'));
-                            mp4s.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
-                            if (mp4s.length) {
-                                const url = mp4s[0].url || mp4s[0].src;
-                                const isGif = m.type === 'animated_gif' || isGifUrl(url);
-                                mediaItems.push({
-                                    type: isGif ? 'gif' : 'video',
-                                    url,
-                                    filename: buildFilename(url, i, isGif ? 'gif' : 'mp4')
-                                });
-                            }
-                        } else if (m.type === 'photo') {
-                            const rawUrl = m.media_url_https || m.media_url;
-                            const url = getBestImageUrl(rawUrl);
-                            const imgExt = (() => {
-                                try {
-                                    const p = new URL(url).searchParams.get('format');
-                                    return p || new URL(rawUrl).pathname.split('.').pop().toLowerCase() || 'jpg';
-                                } catch (_) { return 'jpg'; }
-                            })();
-                            mediaItems.push({ type: 'image', url, filename: buildFilename(url, i, imgExt) });
-                        }
-                    });
+                if (!data?.id_str || data.id_str === statusId) {
+                    mediaItems.push(...XPostModel.apiMedia(data));
+                    quotedData = data?.quoted_tweet || data?.quoted_status;
                 }
-            } catch (err) {
-                console.warn('X Ad Blocker: Syndication API failed, falling back to DOM scraping:', err);
-            }
+            } catch (_) { /* X may deny embed access; use media visible in the post. */ }
         }
 
-        // 2. Fallback to DOM Scraping (if API failed or returned nothing)
+        let hasVideo = false;
         if (mediaItems.length === 0) {
-            // Images
-            const photoContainers = [
-                ...getOwnedTweetNodes(tweet, '[data-testid="tweetPhoto"]'),
-                ...getOwnedTweetNodes(tweet, 'a[href*="/photo/"]')
-            ];
-            const photoImages = [...new Set(photoContainers.map(container =>
-                container.matches('img') ? container : container.querySelector('img')
-            ).filter(Boolean))];
-            if (!photoImages.length) {
-                photoImages.push(...getOwnedTweetNodes(tweet, 'img[src*="pbs.twimg.com/media/"]'));
-            }
-            photoImages.forEach((img, i) => {
-                if (img.src && !img.src.startsWith('data:')) {
-                    const url = getBestImageUrl(img.src);
-                    const fallbackExt = (() => {
-                        try { return new URL(url).searchParams.get('format') || 'jpg'; } catch (_) { return 'jpg'; }
-                    })();
-                    mediaItems.push({ type: 'image', url, filename: buildFilename(url, i, fallbackExt) });
-                }
-            });
-            if (!photoImages.length) {
-                tweet.querySelectorAll('[data-testid$=".media"] img').forEach((img, i) => {
-                    if (img?.src?.includes('pbs.twimg.com')) {
-                        const url = getBestImageUrl(img.src);
-                        const fallbackExt = (() => {
-                            try { return new URL(url).searchParams.get('format') || 'jpg'; } catch (_) { return 'jpg'; }
-                        })();
-                        mediaItems.push({ type: 'image', url, filename: buildFilename(url, i, fallbackExt) });
-                    }
-                });
-            }
-            // Simple Video Fallback (best effort)
-            const video = tweet.querySelector('video');
-            if (video?.src && video.src.startsWith('http')) {
-                const gif = isGifUrl(video.src);
-                mediaItems.push({ type: gif ? 'gif' : 'video', url: video.src, filename: buildFilename(video.src, 0, gif ? 'gif' : 'mp4') });
-            }
+            const fallback = XTweetMedia.fromDOM(tweet);
+            mediaItems.push(...fallback.items);
+            hasVideo = fallback.hasVideo;
         }
+        if (mediaItems.length === 0) {
+            const quote = XTweetMedia.fromDOM(tweet, { quoted: true });
+            const quoteMedia = quote.items.length || quote.hasVideo ? XPostModel.apiMedia(quotedData) : [];
+            mediaItems.push(...(quoteMedia.length ? quoteMedia : quote.items));
+            hasVideo ||= quote.hasVideo;
+        }
+
+        mediaItems.forEach((item, i) => {
+            if (item.type === 'recording') {
+                item.filename = `x_${statusId || 'video'}_${i + 1}.webm`;
+                return;
+            }
+            const format = new URL(item.url).searchParams.get('format');
+            const ext = item.type === 'gif' ? 'gif' : item.type === 'video' ? 'mp4'
+                : /^(?:jpg|jpeg|png|webp|gif)$/i.test(format || '') ? format.toLowerCase() : 'jpg';
+            item.filename = item.type === 'image' ? `x_${statusId || '0'}_photo_${i + 1}.${ext}` : buildFilename(item.url, i, ext);
+        });
 
         if (!mediaItems.length) {
-            showToast(i18n.t('toastNoMedia'), 'warning', '#657786');
+            showToast(i18n.t(hasVideo ? 'toastVideoUnavailable' : 'toastNoMedia'), 'warning', '#657786');
         } else {
-            let ok = 0;
+            let ok = 0, counted = 0, cancelled = false;
             for (const item of mediaItems) {
                 await sleep(150);
-                if (item.type === 'gif') {
+                if (item.type === 'recording') {
+                    showToast(i18n.t('toastRecordingVideo'), 'download', '#1da1f2');
+                    const controller = new AbortController();
+                    activeRecordings.set(button, controller);
+                    button.setAttribute('data-recording', 'true');
+                    try {
+                        saveBlob(await XVideoCapture.record(item.video, controller.signal), item.filename);
+                        ok++;
+                    } catch (_) { cancelled = controller.signal.aborted; }
+                    finally {
+                        activeRecordings.delete(button);
+                        button.removeAttribute('data-recording');
+                    }
+                } else if (item.type === 'image') {
+                    try {
+                        const response = await chrome.runtime.sendMessage({ type: 'DOWNLOAD_PHOTO', url: item.url, filename: item.filename });
+                        if (response?.ok) { ok++; counted++; }
+                    } catch (_) { /* The extension may have been reloaded. */ }
+                } else if (item.type === 'gif') {
                     showToast(i18n.t('toastConverting'), 'download', '#1da1f2');
                     try {
                         const response = await new Promise((resolve) => {
@@ -778,18 +697,19 @@
                 } else {
                     if (await downloadFile(item.url, item.filename)) ok++;
                 }
+                if (cancelled) break;
             }
-            const msg = mediaItems.length === 1
+            if (cancelled && !ok) return;
+            const msg = !ok ? i18n.t('toastDownloadFailed') : mediaItems.length === 1
                 ? i18n.t('toastMediaDownloaded')
                 : `${ok}/${mediaItems.length} ${i18n.t('toastMediaDownloadedMulti')}`;
-            showToast(msg, 'download', '#1da1f2');
+            showToast(msg, ok ? 'download' : 'warning', ok ? '#1da1f2' : '#657786');
             // Increment persistent counter → updates popup stat in real-time
-            safeStorageGet('downloadCount', (r) => {
-                safeStorageSet({ downloadCount: (r?.downloadCount || 0) + ok });
+            if (ok > counted) safeStorageGet('downloadCount', (r) => {
+                safeStorageSet({ downloadCount: (r?.downloadCount || 0) + ok - counted });
             });
         }
 
-        button.removeAttribute('data-loading');
     }
 
     // =========================================================================
