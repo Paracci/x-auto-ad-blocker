@@ -1,6 +1,21 @@
 // offscreen.js
+const assembledVideos = new Set();
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (sender.id !== chrome.runtime.id) return false;
+    if (message.type === 'ASSEMBLE_X_HLS') {
+        XHls.assemble(message.url, fetch, message.studio ? 160 * 1024 * 1024 : undefined).then(({ data, extension, mime }) => {
+            const url = URL.createObjectURL(new Blob([data], { type: mime }));
+            assembledVideos.add(url);
+            sendResponse({ ok: true, url, extension });
+        }).catch(err => sendResponse({ ok: false, error: err.message }));
+        return true;
+    }
+    if (message.type === 'REVOKE_X_HLS') {
+        if (assembledVideos.delete(message.url)) URL.revokeObjectURL(message.url);
+        sendResponse({ ok: true });
+        return false;
+    }
     if (message.type === 'CONVERT_MP4_TO_GIF') {
         (async () => {
             try {

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr"><head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'none'; media-src 'none'; style-src 'self' 'unsafe-inline'">
+    <title>Video download without playback</title>
+</head><body>
+    <article>
+        <a href="/author/status/123"><time>Post time</time></a>
+        <div data-testid="videoPlayer"><video poster="https://pbs.twimg.com/ext_tw_video_thumb/456/pu/img/poster.jpg"></video></div>
+        <div role="group"><span><button data-engagement-action="reply">Reply</button></span><span><button data-engagement-action="share">Share</button></span></div>
+    </article>
+    <output id="result">Waiting for download</output>
+    <script src="video-download-fixture.js"></script>
+    <script src="../src/i18n/translations.js"></script>
+    <script src="../src/shared/post-model.js"></script>
+    <script src="../src/shared/x-video-sources.js"></script>
+    <script src="../src/shared/tweet-media.js"></script>
+    <script src="../src/content/video-capture.js"></script>
+    <script src="../src/content/media-menus.js"></script>
+    <script src="../src/content/content.js"></script>
+</body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Quick block fixture</title>
+<style>
+body { background:#111; color:white; font:15px system-ui; }
+.card { width:320px; padding:12px; border:1px solid #444; border-radius:16px; background:#171717; }
+.header, .actions { display:flex; align-items:center; gap:6px; } .header { justify-content:space-between; }
+button { cursor:pointer; } button[data-slot="xds-button"] { width:36px; height:36px; border-radius:50%; border:1px solid #444; background:transparent; color:white; }
+button[data-slot="xds-button"]:hover { background:#242424; } svg { width:18px; height:18px; }
+</style></head><body>
+<div class="card [--avatar-ring:var(--x-bg-modal)]" id="card">
+  <div class="header"><div><a href="/exampleuser"><img alt="@exampleuser"></a></div>
+    <div class="actions"><div><button data-slot="xds-button" aria-label="Mesaj"><svg data-icon="icon-chat"></svg></button></div>
+      <span><button data-slot="xds-button" aria-label="Takip et">Takip et</button></span></div>
+  </div><p>@exampleuser</p>
+</div>
+<article><a href="/exampleuser/status/123">Gönderi</a><button data-testid="caret" id="more">Daha fazla</button></article>
+<output id="result">Bekleniyor</output>
+<script src="../src/shared/quick-block.js"></script><script src="quick-block-fixture.js"></script>
+<script src="../src/content/quick-block.js"></script>
+</body></html>

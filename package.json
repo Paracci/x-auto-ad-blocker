@@ -5,7 +5,12 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:syntax": "node scripts/check-syntax.js",
+    "build:studio-codecs": "esbuild scripts/studio-codecs-entry.mjs --bundle --platform=browser --format=iife --global-name=StudioCodecs --minify --legal-comments=inline --outfile=src/lib/studio-codecs.js",
     "build:update": "node scripts/build-update.js",
     "build:release": "powershell -NoProfile -File scripts/build-release.ps1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "mediabunny": "1.66.8"
   }
 }

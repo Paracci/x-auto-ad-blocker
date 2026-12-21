@@ -68,6 +68,17 @@
         if (node.nodeName === 'BR') return '\n';
         return [...node.childNodes].map(textWithEmoji).join('');
     }
+    function videoPlayers(tweet) {
+        const players = [];
+        for (const node of own(tweet, 'video, [data-slot="xds-context-menu-trigger"], [data-testid="videoPlayer"], [data-testid="videoComponent"]')) {
+            if (node.getAttribute('data-slot') === 'xds-context-menu-trigger' && !node.parentElement?.querySelector('video') &&
+                ![...node.querySelectorAll('button[aria-label]')].some(XStudioPlayer.isPlayButton)) continue;
+            const player = node.tagName === 'VIDEO' || node.getAttribute('data-slot') === 'xds-context-menu-trigger' ? node.parentElement : node;
+            if (!player || players.some(p => p === player || p.contains(player) || player.contains(p))) continue;
+            players.push(player);
+        }
+        return players;
+    }
     function snapshot(tweet) {
         const time = own(tweet, 'time')[0];
         const link = time?.closest('a[href*="/status/"]') || statusLink(tweet);
@@ -91,12 +102,7 @@
                 if (url && !seen.has(url)) { seen.add(url); media.push({ type: 'image', url, width: img.naturalWidth, height: img.naturalHeight }); }
             });
         }
-        const videos = own(tweet, 'video');
-        videos.forEach(v => {
-            const url = XPostModel.mediaURL(v.currentSrc || v.src);
-            media.push({ type: url?.includes('/tweet_video/') || v.loop ? 'gif' : 'video', url, poster: XPostModel.mediaURL(v.poster), width: v.videoWidth, height: v.videoHeight });
-        });
-        if (!videos.length && own(tweet, '[data-testid="videoPlayer"], [data-testid="videoComponent"]').length) media.push({ type: 'video', url: null });
+        videoPlayers(tweet).forEach(player => media.push(XStudioPlayer.describePlayer(player)));
         const stats = ['reply', 'retweet', 'like', 'bookmark'].map(test => {
             const el = own(tweet, `[data-engagement-action="${test}"] button, [data-testid="${test}"], [data-testid="un${test}"]`)[0];
             return el?.textContent.trim() || '0';
@@ -117,6 +123,37 @@
             quote: quote && quote !== textNode ? textWithEmoji(quote).slice(0, 10000) : ''
         };
     }
+
+    async function resolvePostMedia(id) {
+        const matches = tweet => {
+            const link = own(tweet, 'time')[0]?.closest('a[href*="/status/"]') || statusLink(tweet);
+            return link?.getAttribute('href')?.match(/\/status\/(\d+)/)?.[1] === id;
+        };
+        const find = () => cards().find(matches);
+        let tweet = find();
+        if (!tweet) return [];
+        const count = videoPlayers(tweet).length;
+        const resolved = [];
+        for (let i = 0; i < count; i++) {
+            resolved.push(await XStudioPlayer.prepare(() => {
+                if (!tweet?.isConnected || !matches(tweet)) tweet = find();
+                if (!tweet) return null;
+                return videoPlayers(tweet)[i];
+            }));
+        }
+        const live = find() || tweet;
+        if (!live?.isConnected) return [];
+        const post = snapshot(live);
+        if (!post) return [];
+        let index = 0;
+        return post.media.map(m => m.type === 'image' ? m : resolved[index++]?.url ? resolved[index - 1] : m);
+    }
+
+    chrome.runtime.onMessage.addListener((request, sender, respond) => {
+        if (sender.id !== chrome.runtime.id || request.type !== 'RESOLVE_STUDIO_POST_MEDIA' || !/^\d{1,30}$/.test(request.postId)) return false;
+        resolvePostMedia(request.postId).then(media => respond({ ok: true, media })).catch(() => respond({ ok: false }));
+        return true;
+    });
     function iconButton(test, label, path, referenceButton = null) {
         const b = referenceButton ? referenceButton.cloneNode(true) : document.createElement('button');
         ['id', 'data-slot', 'data-base-ui-tooltip-trigger', 'data-engagement-action',
@@ -172,6 +209,10 @@
                     });
                     if (!current) throw new Error(i18n.t('exportUnavailable'));
                     if (current.truncated) throw new Error(i18n.t('studioTruncated'));
+                    if (current.media.some(m => m.type !== 'image' && !m.url)) {
+                        const media = await resolvePostMedia(current.id);
+                        if (media.length) current.media = media;
+                    }
                     // Refresh live cards before opening, retain earlier cards through X virtualisation.
                     cards().forEach(t => {
                         const p = snapshot(t);

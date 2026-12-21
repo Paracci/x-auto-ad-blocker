@@ -16,6 +16,9 @@ const server = http.createServer((req, res) => {
     if (!target.startsWith(root + path.sep) || !/^(?:src|test)[\\/]/.test(path.relative(root, target)) || !fs.existsSync(target) || !fs.statSync(target).isFile()) { res.writeHead(404).end(); return; }
     let bytes = fs.readFileSync(target);
     if (filename === '/src/export/export.html') bytes = Buffer.from(bytes.toString().replace('<script src="../i18n/translations.js">', '<script src="/test/studio-fixture.js"></script><script src="../i18n/translations.js">'));
+    if (filename === '/src/export/export.html' && url.searchParams.has('watermark-qa')) {
+        bytes = Buffer.from(bytes.toString().replace('<script src="/test/studio-fixture.js">', '<script src="/test/watermark-qa.js"></script><script src="/test/studio-fixture.js">'));
+    }
     res.setHeader('Content-Type', ({ '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' })[path.extname(target)] || 'application/octet-stream');
     res.end(bytes);
 });

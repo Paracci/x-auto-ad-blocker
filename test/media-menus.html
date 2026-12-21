@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'none'; media-src 'none'; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="media-menus-fixture.css">
+<title>Media menu integration fixture</title></head><body>
+<article id="post"><div><video id="selected-video"></video>
+<div data-slot="xds-context-menu-trigger" id="video-surface" style="padding:30px;background:#ddd">
+<button id="settings" data-slot="xds-menu-trigger"><svg data-icon="icon-settings"></svg> Ayarlar</button></div></div>
+<a href="/author/status/123/photo/1"><img id="selected-photo" src="https://pbs.twimg.com/media/fixture.jpg" alt="Photo"></a>
+<a href="/author/status/123">Post</a></article>
+<output id="result">Waiting</output>
+<script src="../src/content/media-menus.js"></script><script src="media-menus-fixture.js"></script>
+</body></html>

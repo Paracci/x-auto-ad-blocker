@@ -1,0 +1,7 @@
+studio-codecs.js includes code from Mediabunny 1.66.8, licensed under MPL-2.0.
+The license is in mediabunny-LICENSE.txt. The corresponding source is available
+from https://github.com/Vanilagy/mediabunny/tree/v1.66.8 and the npm package
+https://www.npmjs.com/package/mediabunny/v/1.66.8.
+
+The bundle is generated from scripts/studio-codecs-entry.mjs using
+`npm ci` followed by `npm run build:studio-codecs`.

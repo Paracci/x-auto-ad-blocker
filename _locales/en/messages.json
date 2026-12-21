@@ -1,4 +1,7 @@
 {
+    "contextDownloadMedia": {
+        "message": "Download media"
+    },
     "extensionName": {
         "message": "X Auto Ad Blocker"
     },

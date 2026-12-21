@@ -1,9 +1,11 @@
 (function () {
     'use strict';
+    XVideoSources.observe();
 
     // X removed data-testid attributes and no longer assigns a role to the
     // primary post article on detail pages. Verify each article by its status link.
     const TWEET_SELECTOR = 'article';
+    let mediaMenus;
 
     function getOwningTweet(element) {
         return element?.closest?.(TWEET_SELECTOR) || null;
@@ -210,6 +212,13 @@
     try {
         chrome.runtime.onMessage.addListener((message) => {
             if (!isContextValid()) return;
+            if (message.type === 'CONTEXT_DOWNLOAD_MEDIA') {
+                const target = mediaMenus?.nativeTarget(message.srcUrl);
+                if (target && settings.extensionEnabled && settings.downloaderEnabled) {
+                    void downloadTweetMedia(target.closest('article'), target, target);
+                }
+                return;
+            }
             switch (message.action) {
                 case 'toggle_extension':
                     settings.extensionEnabled = message.enabled;
@@ -525,7 +534,7 @@
     }
 
     // Fetch public embed data through the extension service worker.
-    function fetchTweetDataViaBackground(statusId) {
+    function fetchTweetDataViaBackground(statusId, quick = false) {
         return new Promise((resolve, reject) => {
             // Guard: chrome.runtime can become undefined if the extension context
             // is invalidated (e.g. extension reloaded/updated while page was open).
@@ -535,7 +544,7 @@
             }
             try {
                 chrome.runtime.sendMessage(
-                    { type: 'FETCH_TWEET_DATA', statusId },
+                    { type: 'FETCH_TWEET_DATA', statusId, quick },
                     (response) => {
                         // Re-check after async callback — context may have gone away
                         if (chrome?.runtime?.lastError) { reject(new Error(chrome.runtime.lastError.message)); return; }
@@ -588,14 +597,14 @@
 
     const activeRecordings = new WeakMap();
 
-    async function downloadTweetMedia(tweet, button) {
+    async function downloadTweetMedia(tweet, button, target = null) {
         if (button.hasAttribute('data-loading')) {
             activeRecordings.get(button)?.abort();
             return;
         }
         button.setAttribute('data-loading', 'true');
         try {
-            await downloadTweetMediaContent(tweet, button);
+            await downloadTweetMediaContent(tweet, button, target);
         } catch (_) {
             showToast(i18n.t('toastDownloadFailed'), 'warning', '#657786');
         } finally {
@@ -603,37 +612,66 @@
         }
     }
 
-    async function downloadTweetMediaContent(tweet, button) {
-        const statusId = getTweetStatusId(tweet);
+    function targetStatusId(target, tweet) {
+        const direct = target.closest('a[href*="/status/"]')?.getAttribute('href')?.match(/\/status\/(\d+)/)?.[1];
+        if (direct) return direct;
+        if (tweet && XTweetMedia.isQuotedNode(target, tweet)) {
+            const quote = target.closest('[data-testid="quoteTweet"], [role="link"]');
+            return quote?.querySelector('a[href*="/status/"]')?.getAttribute('href')?.match(/\/status\/(\d+)/)?.[1] || null;
+        }
+        return getTweetStatusId(tweet);
+    }
+
+    async function downloadTweetMediaContent(tweet, button, target) {
+        const statusId = target ? targetStatusId(target, tweet) : getTweetStatusId(tweet);
         const mediaItems = [];
         let quotedData;
-
-        if (statusId) {
-            try {
-                const data = await fetchTweetDataViaBackground(statusId);
-                if (!data?.id_str || data.id_str === statusId) {
-                    mediaItems.push(...XPostModel.apiMedia(data));
-                    quotedData = data?.quoted_tweet || data?.quoted_status;
-                }
-            } catch (_) { /* X may deny embed access; use media visible in the post. */ }
-        }
-
         let hasVideo = false;
-        if (mediaItems.length === 0) {
-            const fallback = XTweetMedia.fromDOM(tweet);
-            mediaItems.push(...fallback.items);
-            hasVideo = fallback.hasVideo;
-        }
-        if (mediaItems.length === 0) {
-            const quote = XTweetMedia.fromDOM(tweet, { quoted: true });
-            const quoteMedia = quote.items.length || quote.hasVideo ? XPostModel.apiMedia(quotedData) : [];
-            mediaItems.push(...(quoteMedia.length ? quoteMedia : quote.items));
-            hasVideo ||= quote.hasVideo;
+        if (target) {
+            const item = XTweetMedia.forTarget(target);
+            if (item) mediaItems.push(item);
+            hasVideo = target.tagName === 'VIDEO';
+            if (hasVideo && (!item || item.type === 'recording') && statusId) {
+                try {
+                    const data = await fetchTweetDataViaBackground(statusId, true);
+                    if (!data?.id_str || data.id_str === statusId) {
+                        const video = XPostModel.apiMedia(data).find(m => m.type === 'video' || m.type === 'gif');
+                        if (video) mediaItems.splice(0, mediaItems.length, video);
+                    }
+                } catch (_) { /* Use the selected player's visible media. */ }
+            }
+        } else {
+            const primary = XTweetMedia.fromDOM(tweet);
+            const quote = primary.items.length ? null : XTweetMedia.fromDOM(tweet, { quoted: true });
+            const local = [primary, quote].find(result => result?.items.some(item => ['stream', 'video', 'gif'].includes(item.type)));
+            if (local) mediaItems.push(...local.items);
+
+            if (!mediaItems.length && statusId) {
+                try {
+                    const data = await fetchTweetDataViaBackground(statusId, primary.hasVideo || Boolean(quote?.hasVideo));
+                    if (!data?.id_str || data.id_str === statusId) {
+                        mediaItems.push(...XPostModel.apiMedia(data));
+                        quotedData = data?.quoted_tweet || data?.quoted_status;
+                    }
+                } catch (_) { /* X may deny embed access; use media visible in the post. */ }
+            }
+
+            if (mediaItems.length === 0) {
+                const fallback = primary;
+                mediaItems.push(...fallback.items);
+                hasVideo = fallback.hasVideo;
+            }
+            if (mediaItems.length === 0) {
+                const quoted = quote || XTweetMedia.fromDOM(tweet, { quoted: true });
+                const quoteMedia = quoted.items.length || quoted.hasVideo ? XPostModel.apiMedia(quotedData) : [];
+                mediaItems.push(...(quoteMedia.length ? quoteMedia : quoted.items));
+                hasVideo ||= quoted.hasVideo;
+            }
         }
 
         mediaItems.forEach((item, i) => {
-            if (item.type === 'recording') {
-                item.filename = `x_${statusId || 'video'}_${i + 1}.webm`;
+            if (item.type === 'recording' || item.type === 'stream' || item.type === 'video') {
+                item.filename = `x_${statusId || '0'}_video_${i + 1}.mp4`;
                 return;
             }
             const format = new URL(item.url).searchParams.get('format');
@@ -648,13 +686,27 @@
             let ok = 0, counted = 0, cancelled = false;
             for (const item of mediaItems) {
                 await sleep(150);
-                if (item.type === 'recording') {
+                if (item.type === 'stream' || item.type === 'video') {
+                    try {
+                        const response = await chrome.runtime.sendMessage({ type: 'DOWNLOAD_X_VIDEO', url: item.url, urls: item.urls, filename: item.filename });
+                        if (response?.ok) { ok++; counted++; continue; }
+                    } catch (_) { /* A reloaded extension cannot start a download. */ }
+                    if (!item.video) continue;
+                }
+                if (item.type === 'recording' || item.type === 'stream') {
+                    const direct = await XVideoCapture.readBlob(item.video);
+                    if (direct) {
+                        saveBlob(direct.blob, item.filename.replace(/\.mp4$/, '.' + direct.extension));
+                        ok++;
+                        continue;
+                    }
+                    if (!window.confirm(i18n.t('confirmVideoRecording'))) { cancelled = true; break; }
                     showToast(i18n.t('toastRecordingVideo'), 'download', '#1da1f2');
                     const controller = new AbortController();
                     activeRecordings.set(button, controller);
                     button.setAttribute('data-recording', 'true');
                     try {
-                        saveBlob(await XVideoCapture.record(item.video, controller.signal), item.filename);
+                        saveBlob(await XVideoCapture.record(item.video, controller.signal), item.filename.replace(/\.mp4$/, '.webm'));
                         ok++;
                     } catch (_) { cancelled = controller.signal.aborted; }
                     finally {
@@ -1125,6 +1177,11 @@
         setTimeout(() => { o.disconnect(); cb(); }, 3000);
     }
 
+    mediaMenus = XMediaMenus.install({
+        enabled: () => settings.extensionEnabled && settings.downloaderEnabled,
+        label: () => i18n.t('downloaderAriaLabel'),
+        download: target => { void downloadTweetMedia(target.closest('article'), target, target); }
+    });
     waitForFirstTweet(init);
 
 })();

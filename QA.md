@@ -1,4 +1,14 @@
-# v1.12.1 validation
+# Validation
+
+## Unreleased development checks
+
+- `npm test` passed 58 tests. Coverage includes video-source matching, MP4 track checks, HLS assembly, media menus, quick-block navigation, Studio media resolution, offline frame timing, and watermark geometry. The FFmpeg/FFprobe HLS integration test is optional when those tools are unavailable.
+- `npm run test:syntax` passed JavaScript syntax and manifest resource checks.
+- A loopback-only Chromium fixture verified logo placement and resizing, independent page positions, local remember/remove behavior, and matching preview/PNG pixels. A changed page regenerated its own PNG while the other page retained its link.
+- A synthetic 1080-pixel-wide Studio composition exported a 4.01-second MP4 with motion, audio, and the watermark verified in decoded output. Processing time was approximately 0.48 seconds on the test machine and varies with hardware and content.
+- These checks do not establish live X behavior for every post, browser, or account. Test live X media and the native block confirmation separately when validating a release.
+
+## Historical v1.12.1 validation
 
 ## 1.12.1 follow-up
 

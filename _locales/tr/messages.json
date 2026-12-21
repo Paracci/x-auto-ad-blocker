@@ -1,4 +1,7 @@
 {
+    "contextDownloadMedia": {
+        "message": "Medyayı indir"
+    },
     "extensionName": {
         "message": "X Auto Ad Blocker"
     },

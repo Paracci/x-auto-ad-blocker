@@ -10,6 +10,7 @@
         "tabs",
         "offscreen",
         "downloads",
+        "contextMenus",
         "alarms",
         "nativeMessaging"
     ],
@@ -55,8 +56,14 @@
                 "src/i18n/translations.js",
                 "src/i18n/studio-translations.js",
                 "src/shared/post-model.js",
+                "src/shared/x-video-sources.js",
+                "src/shared/studio-media.js",
                 "src/shared/tweet-media.js",
+                "src/shared/quick-block.js",
                 "src/content/video-capture.js",
+                "src/content/media-menus.js",
+                "src/content/quick-block.js",
+                "src/content/studio-media.js",
                 "src/content/content.js",
                 "src/content/post-expansion.js",
                 "src/content/post-tools.js"

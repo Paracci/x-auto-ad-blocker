@@ -2,6 +2,20 @@
 (function (root) {
     'use strict';
 
+    async function readBlob(video) {
+        const url = [video.currentSrc, video.src].find(src => src?.startsWith('blob:'));
+        if (!url) return null;
+        try {
+            const response = await fetch(url, { signal: AbortSignal.timeout(4000) });
+            if (!response.ok) return null;
+            const blob = await response.blob();
+            const bytes = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
+            const mp4 = String.fromCharCode(...bytes.slice(4, 8)) === 'ftyp';
+            const webm = bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
+            return mp4 || webm ? { blob, extension: mp4 ? 'mp4' : 'webm' } : null;
+        } catch (_) { return null; }
+    }
+
     function untilCancelled(promise, signal) {
         if (!signal) return promise;
         if (signal.aborted) return Promise.reject(signal.reason);
@@ -83,5 +97,5 @@
         }
     }
 
-    root.XVideoCapture = { record };
+    root.XVideoCapture = { readBlob, record };
 })(globalThis);

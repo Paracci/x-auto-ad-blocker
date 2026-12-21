@@ -17,6 +17,17 @@ Unlike traditional ad blockers that rely on network filters, this extension can 
 
 ## ✨ Features
 
+### Unreleased development changes
+
+- **Post Studio watermarks:** import a local PNG, JPEG, or WebP logo, drag and resize it in the preview, adjust opacity, and use shared or per-page placement. PNG and video exports include the logo.
+- **Faster video export:** Post Studio encodes frames and optional audio offline when supported. Real-time recording remains an opt-in fallback.
+- **Media controls:** Chrome's image/video context menu and X's media menus can use the extension's downloader. Video sources are matched to the selected player and checked for a video track.
+- **Quick block:** profile hover cards include a block control that opens X's confirmation. When necessary, the extension visits the profile in the same tab and returns after the confirmation flow.
+
+### Quick block on profile cards
+
+Hover over an X account to see the block button beside the message and follow controls. It opens X's own block confirmation. If the account has no visible post menu, the extension visits its profile in the same tab and can return after the confirmation flow. Manual blocks remain in X's block list.
+
 ### New in v1.12.3 — Quoted media downloads
 - Download visible quoted-post media when the main post has none.
 - Derive X embed tokens per status and fall back to visible media when embed access is denied.
@@ -51,7 +62,7 @@ Unlike traditional ad blockers that rely on network filters, this extension can 
 ### 📥 Media Downloader
 - **Download Button:** A native-looking download button is injected into tweet action bars, perfectly matching X's icon size, spacing, and hover ripple effect across all page types (Home, Post, Comment, Quote-Reply).
 - **Media-Only Display:** By default the button appears only when a post contains downloadable media; an opt-out setting restores the button on text-only posts.
-- **Video Downloads:** Selects the highest-bitrate MP4 from X's embed data. If X exposes only a playable blob URL, the visible video can be recorded as WebM in real time.
+- **Video Downloads:** Downloads available MP4 files or assembles finite, unencrypted X HLS playlists without waiting for playback. Real-time WebM recording is an optional fallback.
 - **GIF Downloads:** Converts X's looping MP4 GIF media to an actual GIF using the offscreen encoder, with a correctly named MP4 fallback if conversion fails.
 - **Image Downloads:** Downloads full-resolution images (`?name=orig`) from tweets, including multi-photo posts.
 - **Clean Filenames:** Strips any pre-existing extension from the URL basename before appending the target extension, preventing double-extension bugs like `video.mp4.mp4`.
@@ -91,12 +102,13 @@ Unlike traditional ad blockers that rely on network filters, this extension can 
 The blocked counter reflects **unique advertisers**, not total block events. Each advertiser's `@handle` is stored in a persistent `blockedHandles` array, while `blockedHistory` records whether the match was a regular ad or promoted post. If the same advertiser appears again, the block action still fires (so the ad is removed) but the counter does not increment again. The Blocked page opens the profile and the X block-list page so a user can manually choose **Unblock**.
 
 ### Media Downloader
+Use **Download media** from Chrome's image or video context menu or X's media context menu. X's video **Settings → Download video** action also uses the extension's downloader when the menu can be identified.
 1. By default, the extension injects the button only after a tweet's media DOM has appeared. The Settings page can opt back into showing it on text-only posts.
 2. On button click, the extension extracts the tweet's **Status ID** from the timestamp anchor link.
-3. The **background service worker** requests X's public embed endpoint with a token derived from the Status ID, following the embed widget's token calculation.
-4. If embed data is unavailable, the extension checks media already exposed in the post. When the main post has no media, it also checks the quoted post. It can record a finite, playable blob-backed video as WebM in real time. Click the download button again to cancel recording.
-5. When the response contains video variants with bitrates, the extension picks the **highest-bitrate MP4**. Browser restrictions can prevent capture of some videos.
-6. The file is fetched as a blob and downloaded via a temporary `<a download>` element. The download counter in `chrome.storage.local` is then incremented.
+3. When needed, the **background service worker** requests X's public embed endpoint with a token derived from the Status ID, following the embed widget's token calculation.
+4. The extension also checks media exposed in the post and, when the main post has no media, its quoted post. It matches video resources to the selected player and checks MP4 video tracks before saving.
+5. Finite, unencrypted X playlists can be downloaded and assembled locally without playback. Separate audio and video tracks are combined when supported. If no downloadable source is available, the extension can offer real-time WebM recording with confirmation. Click the download control again to cancel recording.
+6. Photo downloads use Chrome's downloads API. Successful downloads update the local counter. Browser restrictions and unavailable X media can still prevent a download.
 
 ### Post Studio
 
@@ -104,11 +116,14 @@ The blocked counter reflects **unique advertisers**, not total block events. Eac
 2. Keep the current post selected, or choose and reorder other posts loaded in that X view. Load additional replies on X and reopen Post Studio to include them; the tool does not crawl every reply automatically.
 3. Choose dark, light, or dim styling, a page-size limit, and whether to include media, engagement counts, and the source link.
 4. Update the preview. Each page has an individual PNG save control; **Save all PNG pages** downloads the complete set.
-5. For moving GIF/video content, choose **Save video**, set the duration and audio option, and keep the tab visible during recording.
+5. For moving GIF/video content, choose **Save video** and set the duration and audio option.
+6. Optionally choose or drop a PNG, JPEG or WebP logo (up to 8 MB and 24 megapixels). Drag it on the preview, resize it from its corner, or use the position, width and opacity controls. Placement can be shared across pages or adjusted per page. The logo appears in PNG and video exports. **Remember logo on this device** stores a metadata-free copy locally when enabled.
 
 PNG pages are at most 1080 pixels wide and the selected 1080/1350/1920-pixel height limit; shorter posts use a compact height. Images keep their aspect ratios without stretching or cropping. Long posts and conversations split into readable pages.
 
-Video recording targets 30 fps and runs in real time for **1–140 seconds per page**. Shorter clips loop. MP4 is preferred when the browser supports it; otherwise the file is saved as WebM. PNG output contains a still frame. GIF motion is preserved through video output rather than an animated GIF container. A hidden tab stops recording; unavailable media stops export until you retry or explicitly exclude media.
+Video export targets 30 fps for **1–140 seconds per page**. When supported, frames and audio are encoded offline, so export can finish faster than playback. Speed depends on the device and composition. Shorter clips loop. MP4 is preferred when supported; otherwise WebM is used. If offline encoding is unavailable, you can confirm a real-time recording fallback and keep the tab visible. PNG output contains a still frame. GIF motion is preserved through video output rather than an animated GIF container. Unavailable media stops export until you retry or explicitly exclude media.
+
+The bundled encoder is documented in [third-party notices](src/lib/THIRD_PARTY_NOTICES.txt). To rebuild it, run `npm ci` and `npm run build:studio-codecs`.
 
 ### Clean copied links and signed updates
 
@@ -184,12 +199,14 @@ To upgrade manually, keep the same unpacked installation folder, replace its run
 
 ### Development and release checks
 
-The test suite has no npm dependencies and requires Node.js 22+:
+The tests use Node.js 22+ built-in modules. The optional HLS integration test also uses FFmpeg and FFprobe when available. Install the pinned development dependencies to rebuild the bundled Studio encoder:
 
 ```powershell
 npm run test:syntax
 npm test
 node scripts/validate-landing.mjs
+npm ci
+npm run build:studio-codecs
 ```
 
 To build on Windows, set `PARACCI_UPDATE_SIGNING_KEY` to the existing private Ed25519 PEM outside the repository, then run `npm run build:release` and `node scripts/smoke-release.js`. The build creates a versioned installation ZIP, `paracci-update.json`, and `SHA256SUMS.txt` under ignored `dist/`. Local publishing does not require GitHub Actions. See [UPDATING.md](UPDATING.md) for the procedure and [QA.md](QA.md) for validation evidence and its limits.
@@ -200,7 +217,7 @@ To build on Windows, set `PARACCI_UPDATE_SIGNING_KEY` to the existing private Ed
 
 - No telemetry or analytics are collected. Settings and post compositions stay on your device.
 - Media requests use X's embed/media hosts when you download or export. Public GitHub release metadata is checked daily; signed release assets are fetched by the optional companion when installing an update. Post content and browsing history are never sent to GitHub.
-- All counters, settings, filters, language preference, and the blocked advertiser list/history are stored locally in your browser via `chrome.storage.local`.
+- Counters, settings, filters, language preference, and blocked advertiser history are stored locally via `chrome.storage.local`. An opted-in Studio logo and its settings are stored separately in local IndexedDB.
 - All processing happens entirely on your device.
 
 ---

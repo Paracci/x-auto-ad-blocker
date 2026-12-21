@@ -70,7 +70,7 @@ var XPostRenderer = (() => {
         'M12 21 3 12C-3 4 7 0 12 6c5-6 15-2 9 6l-9 9z',
         'M5 3h14v19l-7-5-7 5V3z'
     ];
-    function render(canvas, page, assets, options, moving = false) {
+    function render(canvas, page, assets, options, moving = false, frames = null) {
         if (canvas.width !== WIDTH) canvas.width = WIDTH;
         if (canvas.height !== page.height) canvas.height = page.height;
         const ctx = canvas.getContext('2d'), p = palettes[options.theme] || palettes.dark;
@@ -96,7 +96,8 @@ var XPostRenderer = (() => {
             for (const unit of f.units) {
                 if (unit.type === 'line') { font(ctx); ctx.fillStyle = p.text; ctx.direction = /^[\s]*[\u0590-\u08ff]/.test(unit.text) ? 'rtl' : 'ltr'; ctx.textAlign = ctx.direction === 'rtl' ? 'right' : 'left'; ctx.fillText(unit.text, ctx.direction === 'rtl' ? X + BODY : X, cy); ctx.textAlign = 'left'; ctx.direction = 'ltr'; }
                 else for (const cell of unit.cells) {
-                    const media = f.media[cell.index], source = moving && media.video ? media.video : media.image || media.video;
+                    const media = f.media[cell.index], source = moving && media.video
+                        ? frames?.has(media.video) ? frames.get(media.video) : media.video : media.image || media.video;
                     ctx.save(); ctx.beginPath(); ctx.roundRect(X + cell.x, cy, cell.width, cell.height, 18); ctx.clip(); ctx.fillStyle = p.media; ctx.fillRect(X + cell.x, cy, cell.width, cell.height);
                     if (source) contain(ctx, source, X + cell.x, cy, cell.width, cell.height);
                     ctx.restore();
@@ -112,6 +113,14 @@ var XPostRenderer = (() => {
                 }); cy += 44;
             }
             if (f.last && options.source) { font(ctx, 19); ctx.fillStyle = p.sub; ctx.fillText(post.url.replace('https://', ''), X, cy + 8); }
+        }
+        const mark = options.watermark;
+        if (mark?.image) {
+            const rect = XWatermark.geometry(canvas.width, canvas.height, mark.image.width, mark.image.height, mark.size, mark.position);
+            if (rect) {
+                ctx.save(); ctx.globalAlpha = XWatermark.opacity(mark.opacity) / 100;
+                ctx.drawImage(mark.image, rect.x, rect.y, rect.width, rect.height); ctx.restore();
+            }
         }
     }
     return { layout, render, lines, WIDTH };

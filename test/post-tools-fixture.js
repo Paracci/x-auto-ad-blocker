@@ -3,7 +3,7 @@ var i18n = { init: async () => {}, t: key => key };
 const fixtureCounters = { main: 0, quote: 0 };
 window.chrome = {
     storage: { local: { get: (keys, callback) => callback({ extensionEnabled: true }) }, onChanged: { addListener: () => {} } },
-    runtime: { sendMessage: async message => {
+    runtime: { id: 'fixture', onMessage: { addListener: () => {} }, sendMessage: async message => {
         document.getElementById('result').textContent = JSON.stringify({ message, counters: fixtureCounters });
         return { ok: true };
     } }

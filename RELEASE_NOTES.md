@@ -1,4 +1,21 @@
-# v1.12.3 — Quoted Media Downloads
+# Unreleased development changes
+
+## Post Studio
+
+- Add local PNG, JPEG, and WebP logos with drag positioning, corner resizing, opacity, placement presets, and optional per-page placement.
+- Include logos in PNG and video exports. Optionally remember a metadata-free logo and its settings on the device.
+- Encode video frames and audio offline when supported, with an explicit real-time recording fallback.
+- Resolve selected X video sources for Studio without requiring the user to finish playback.
+
+## X media and profiles
+
+- Add download actions to supported Chrome and X media menus, including the video settings menu.
+- Match video sources to the selected player and verify video tracks. Assemble supported finite, unencrypted HLS streams locally.
+- Add a profile-card quick block control that opens X's native confirmation and supports a same-tab profile visit when needed.
+
+These changes are still in development. The published version remains listed below.
+
+## v1.12.3 — Quoted Media Downloads
 
 ## Fixes
 

@@ -74,7 +74,7 @@ const TRANSLATIONS = {
         howItWorksItem2: 'Silently clicks Block → Confirm in the background',
         howItWorksItem3: "Uses X's Syndication API to fetch the highest-bitrate MP4",
         privacyTitle: 'Privacy',
-        privacyDesc: "No data is collected or transmitted. The only external request is to cdn.syndication.twimg.com — X's own public API — and only when you click the download button.",
+        privacyDesc: "Downloads request media from X when you click. Settings and post compositions stay on your device.",
 
         blockedTitle: 'Blocked Advertisers',
         blockedNote: 'This list tracks advertisers blocked in this session. To see your full X block list, visit',
@@ -90,11 +90,14 @@ const TRANSLATIONS = {
         craftedBy: 'Crafted by',
 
         toastBlocked: 'Blocked:',
+        quickBlockAccount: "Block @{handle}",
+        quickBlockFailed: "Could not open X's block confirmation. Use the profile menu to continue.",
         toastNoTweetId: 'Could not find tweet ID.',
         toastVideoNotFound: 'Video not found (may be private or deleted).',
         toastVideoFailed: 'Failed to get video:',
         toastVideoUnavailable: 'X did not provide a downloadable video link. Try again after the video loads.',
         toastRecordingVideo: 'Recording the visible video as WebM. Click download again to cancel.',
+        confirmVideoRecording: 'No downloadable video link was found. Record the video in real time as WebM instead?',
         toastDownloadFailed: 'Download failed. Please try again.',
         toastNoMedia: 'No downloadable media found in this post.',
         toastMediaDownloaded: 'Media downloaded ✓',
@@ -156,7 +159,7 @@ const TRANSLATIONS = {
         howItWorksItem2: "Arka planda Engelle → Onayla'ya sessizce tıklar",
         howItWorksItem3: "En yüksek kaliteli MP4 için X'in Syndication API'sini kullanır",
         privacyTitle: 'Gizlilik',
-        privacyDesc: "Hiçbir veri toplanmaz veya iletilmez. Tek dış istek cdn.syndication.twimg.com adresine yapılır — bu X'in kendi genel API'sidir — yalnızca indirme butonuna tıkladığınızda.",
+        privacyDesc: "İndirme düğmesine bastığınızda medya X üzerinden alınır. Ayarlarınız ve gönderi tasarımlarınız cihazınızda kalır.",
 
         blockedTitle: 'Engellenen Reklamverenler',
         blockedNote: 'Bu liste bu oturumda engellenen reklamverenleri gösterir. Tüm X engel listenizi görmek için',
@@ -172,11 +175,14 @@ const TRANSLATIONS = {
         craftedBy: 'Geliştiren',
 
         toastBlocked: 'Engellendi:',
+        quickBlockAccount: "@{handle} hesabını engelle",
+        quickBlockFailed: "X’in engelleme penceresi açılamadı. Profil menüsünden devam edebilirsin.",
         toastNoTweetId: "Tweet ID'si bulunamadı.",
         toastVideoNotFound: 'Video bulunamadı (özel veya silinmiş olabilir).',
         toastVideoFailed: 'Video alınamadı:',
         toastVideoUnavailable: 'X indirilebilir video bağlantısını sağlamadı. Video yüklendikten sonra tekrar deneyin.',
         toastRecordingVideo: 'Video WebM olarak kaydediliyor. İptal için indirme düğmesine tekrar basın.',
+        confirmVideoRecording: 'İndirilebilir video bağlantısı bulunamadı. Videoyu gerçek zamanlı WebM olarak kaydetmek ister misiniz?',
         toastDownloadFailed: 'İndirme başarısız oldu. Lütfen tekrar deneyin.',
         toastNoMedia: 'Bu gönderide indirilebilir medya bulunamadı.',
         toastMediaDownloaded: 'Medya indirildi ✓',
@@ -238,7 +244,7 @@ const TRANSLATIONS = {
         howItWorksItem2: 'Klickt im Hintergrund lautlos auf Sperren → Bestätigen',
         howItWorksItem3: "Nutzt X's Syndication-API für die MP4-Datei mit höchster Bitrate",
         privacyTitle: 'Datenschutz',
-        privacyDesc: "Es werden keine Daten gesammelt oder übertragen. Die einzige externe Anfrage geht an cdn.syndication.twimg.com — X's eigene öffentliche API — und nur wenn Sie auf die Download-Schaltfläche klicken.",
+        privacyDesc: "Beim Herunterladen werden Medien von X abgerufen. Einstellungen und Beitragsentwürfe bleiben auf Ihrem Gerät.",
 
         blockedTitle: 'Gesperrte Werbetreibende',
         blockedNote: 'Diese Liste zeigt in dieser Sitzung gesperrte Werbetreibende. Die vollständige X-Sperrliste finden Sie unter',
@@ -254,6 +260,8 @@ const TRANSLATIONS = {
         craftedBy: 'Erstellt von',
 
         toastBlocked: 'Gesperrt:',
+        quickBlockAccount: "@{handle} blockieren",
+        quickBlockFailed: "Die X-Bestätigung konnte nicht geöffnet werden. Nutze das Profilmenü.",
         toastNoTweetId: 'Tweet-ID nicht gefunden.',
         toastVideoNotFound: 'Video nicht gefunden (möglicherweise privat oder gelöscht).',
         toastVideoFailed: 'Video konnte nicht abgerufen werden:',
@@ -319,7 +327,7 @@ const TRANSLATIONS = {
         howItWorksItem2: 'Clique silencieusement sur Bloquer → Confirmer en arrière-plan',
         howItWorksItem3: "Utilise l'API Syndication de X pour récupérer le MP4 avec le débit le plus élevé",
         privacyTitle: 'Confidentialité',
-        privacyDesc: "Aucune donnée n'est collectée ou transmise. La seule requête externe va vers cdn.syndication.twimg.com — l'API publique de X — et uniquement lorsque vous cliquez sur le bouton de téléchargement.",
+        privacyDesc: "Le téléchargement récupère les médias auprès de X lorsque vous cliquez. Les paramètres et compositions restent sur votre appareil.",
 
         blockedTitle: 'Annonceurs bloqués',
         blockedNote: 'Cette liste suit les annonceurs bloqués au cours de cette session. Pour voir votre liste de blocage complète sur X, visitez',
@@ -335,6 +343,8 @@ const TRANSLATIONS = {
         craftedBy: 'Créé par',
 
         toastBlocked: 'Bloqué :',
+        quickBlockAccount: "Bloquer @{handle}",
+        quickBlockFailed: "Impossible d’ouvrir la confirmation X. Utilisez le menu du profil.",
         toastNoTweetId: 'ID du tweet introuvable.',
         toastVideoNotFound: 'Vidéo introuvable (peut-être privée ou supprimée).',
         toastVideoFailed: "Impossible d'obtenir la vidéo :",
@@ -400,7 +410,7 @@ const TRANSLATIONS = {
         howItWorksItem2: 'Hace clic silenciosamente en Bloquear → Confirmar en segundo plano',
         howItWorksItem3: 'Usa la API de Sindicación de X para obtener el MP4 de mayor tasa de bits',
         privacyTitle: 'Privacidad',
-        privacyDesc: 'No se recopilan ni transmiten datos. La única solicitud externa va a cdn.syndication.twimg.com — la API pública de X — y solo cuando haces clic en el botón de descarga.',
+        privacyDesc: "Al descargar, los medios se solicitan a X cuando haces clic. Los ajustes y las composiciones permanecen en tu dispositivo.",
 
         blockedTitle: 'Anunciantes bloqueados',
         blockedNote: 'Esta lista rastrea los anunciantes bloqueados en esta sesión. Para ver tu lista completa de bloqueos en X, visita',
@@ -416,6 +426,8 @@ const TRANSLATIONS = {
         craftedBy: 'Creado por',
 
         toastBlocked: 'Bloqueado:',
+        quickBlockAccount: "Bloquear a @{handle}",
+        quickBlockFailed: "No se pudo abrir la confirmación de X. Usa el menú del perfil.",
         toastNoTweetId: 'No se encontró el ID del tweet.',
         toastVideoNotFound: 'Vídeo no encontrado (puede ser privado o eliminado).',
         toastVideoFailed: 'Error al obtener el vídeo:',
@@ -481,7 +493,7 @@ const TRANSLATIONS = {
         howItWorksItem2: 'Clica silenciosamente em Bloquear → Confirmar em segundo plano',
         howItWorksItem3: "Usa a API de Sindicalização do X para buscar o MP4 de maior taxa de bits",
         privacyTitle: 'Privacidade',
-        privacyDesc: 'Nenhum dado é coletado ou transmitido. A única solicitação externa vai para cdn.syndication.twimg.com — a própria API pública do X — e somente quando você clica no botão de download.',
+        privacyDesc: "Ao clicar para baixar, a mídia é solicitada ao X. As configurações e composições permanecem no seu dispositivo.",
 
         blockedTitle: 'Anunciantes bloqueados',
         blockedNote: 'Esta lista rastreia os anunciantes bloqueados nesta sessão. Para ver sua lista completa de bloqueios no X, visite',
@@ -497,6 +509,8 @@ const TRANSLATIONS = {
         craftedBy: 'Criado por',
 
         toastBlocked: 'Bloqueado:',
+        quickBlockAccount: "Bloquear @{handle}",
+        quickBlockFailed: "Não foi possível abrir a confirmação do X. Use o menu do perfil.",
         toastNoTweetId: 'ID do tweet não encontrado.',
         toastVideoNotFound: 'Vídeo não encontrado (pode ser privado ou excluído).',
         toastVideoFailed: 'Falha ao obter vídeo:',
@@ -562,7 +576,7 @@ const TRANSLATIONS = {
         howItWorksItem2: 'Clicca silenziosamente su Blocca → Conferma in background',
         howItWorksItem3: "Usa l'API Syndication di X per recuperare il MP4 con il bitrate più alto",
         privacyTitle: 'Privacy',
-        privacyDesc: "Nessun dato viene raccolto o trasmesso. L'unica richiesta esterna va a cdn.syndication.twimg.com — la propria API pubblica di X — e solo quando fai clic sul pulsante di download.",
+        privacyDesc: "Quando fai clic per scaricare, i media vengono richiesti a X. Impostazioni e composizioni restano sul dispositivo.",
 
         blockedTitle: 'Inserzionisti bloccati',
         blockedNote: 'Questa lista traccia gli inserzionisti bloccati in questa sessione. Per vedere la tua lista completa di blocchi su X, visita',
@@ -578,6 +592,8 @@ const TRANSLATIONS = {
         craftedBy: 'Creato da',
 
         toastBlocked: 'Bloccato:',
+        quickBlockAccount: "Blocca @{handle}",
+        quickBlockFailed: "Impossibile aprire la conferma di X. Usa il menu del profilo.",
         toastNoTweetId: 'ID tweet non trovato.',
         toastVideoNotFound: 'Video non trovato (potrebbe essere privato o eliminato).',
         toastVideoFailed: 'Impossibile ottenere il video:',
@@ -643,7 +659,7 @@ const TRANSLATIONS = {
         howItWorksItem2: 'Незаметно нажимает Заблокировать → Подтвердить в фоне',
         howItWorksItem3: 'Использует Syndication API X для получения MP4 с наивысшим битрейтом',
         privacyTitle: 'Конфиденциальность',
-        privacyDesc: 'Никакие данные не собираются и не передаются. Единственный внешний запрос — к cdn.syndication.twimg.com — собственному публичному API X — и только при нажатии кнопки загрузки.',
+        privacyDesc: "При нажатии кнопки загрузки медиа запрашиваются у X. Настройки и композиции остаются на вашем устройстве.",
 
         blockedTitle: 'Заблокированные рекламодатели',
         blockedNote: 'Этот список отслеживает рекламодателей, заблокированных в этой сессии. Чтобы увидеть полный список блокировок в X, посетите',
@@ -659,6 +675,8 @@ const TRANSLATIONS = {
         craftedBy: 'Создано',
 
         toastBlocked: 'Заблокировано:',
+        quickBlockAccount: "Заблокировать @{handle}",
+        quickBlockFailed: "Не удалось открыть подтверждение X. Используйте меню профиля.",
         toastNoTweetId: 'ID твита не найден.',
         toastVideoNotFound: 'Видео не найдено (может быть приватным или удалённым).',
         toastVideoFailed: 'Не удалось получить видео:',
@@ -724,7 +742,7 @@ const TRANSLATIONS = {
         howItWorksItem2: 'バックグラウンドでブロック → 確認を自動クリック',
         howItWorksItem3: 'XのSyndication APIを使用して最高ビットレートのMP4を取得',
         privacyTitle: 'プライバシー',
-        privacyDesc: 'データの収集・送信は一切ありません。外部へのリクエストはcdn.syndication.twimg.com（XのパブリックAPI）のみで、ダウンロードボタンをクリックした場合のみです。',
+        privacyDesc: "ダウンロードをクリックすると X からメディアを取得します。設定と投稿の構成は端末に保存されます。",
 
         blockedTitle: 'ブロック済み広告主',
         blockedNote: 'このリストはこのセッションでブロックした広告主を追跡します。Xの完全なブロックリストを確認するには',
@@ -740,6 +758,8 @@ const TRANSLATIONS = {
         craftedBy: '制作',
 
         toastBlocked: 'ブロック済み:',
+        quickBlockAccount: "@{handle} をブロック",
+        quickBlockFailed: "X のブロック確認を開けませんでした。プロフィールメニューを使用してください。",
         toastNoTweetId: 'ツイートIDが見つかりませんでした。',
         toastVideoNotFound: '動画が見つかりません（非公開または削除された可能性があります）。',
         toastVideoFailed: '動画の取得に失敗しました:',
@@ -805,7 +825,7 @@ const TRANSLATIONS = {
         howItWorksItem2: '백그라운드에서 차단 → 확인을 자동으로 클릭',
         howItWorksItem3: 'X의 Syndication API를 사용하여 최고 비트레이트 MP4 가져오기',
         privacyTitle: '개인정보',
-        privacyDesc: '어떠한 데이터도 수집하거나 전송하지 않습니다. 유일한 외부 요청은 cdn.syndication.twimg.com(X의 공개 API)으로 다운로드 버튼을 클릭할 때만 발생합니다.',
+        privacyDesc: "다운로드를 클릭하면 X에서 미디어를 가져옵니다. 설정과 게시물 구성은 기기에 남습니다.",
 
         blockedTitle: '차단된 광고주',
         blockedNote: '이 목록은 이번 세션에서 차단된 광고주를 추적합니다. X의 전체 차단 목록을 보려면 방문하세요',
@@ -821,6 +841,8 @@ const TRANSLATIONS = {
         craftedBy: '제작',
 
         toastBlocked: '차단됨:',
+        quickBlockAccount: "@{handle} 차단",
+        quickBlockFailed: "X 차단 확인을 열 수 없습니다. 프로필 메뉴를 사용하세요.",
         toastNoTweetId: '트윗 ID를 찾을 수 없습니다.',
         toastVideoNotFound: '동영상을 찾을 수 없습니다(비공개 또는 삭제되었을 수 있습니다).',
         toastVideoFailed: '동영상 가져오기 실패:',
@@ -886,7 +908,7 @@ const TRANSLATIONS = {
         howItWorksItem2: '在后台静默点击屏蔽 → 确认',
         howItWorksItem3: '使用 X 的 Syndication API 获取最高比特率的 MP4',
         privacyTitle: '隐私',
-        privacyDesc: '不收集或传输任何数据。唯一的外部请求是向 cdn.syndication.twimg.com（X 的公开 API），且仅在点击下载按钮时发生。',
+        privacyDesc: "点击下载时会从 X 获取媒体。设置和帖子布局保留在您的设备上。",
 
         blockedTitle: '已屏蔽的广告主',
         blockedNote: '此列表跟踪本次会话中屏蔽的广告主。要查看您在 X 上的完整屏蔽列表，请访问',
@@ -902,6 +924,8 @@ const TRANSLATIONS = {
         craftedBy: '由',
 
         toastBlocked: '已屏蔽:',
+        quickBlockAccount: "屏蔽 @{handle}",
+        quickBlockFailed: "无法打开 X 的屏蔽确认。请使用个人资料菜单。",
         toastNoTweetId: '找不到推文 ID。',
         toastVideoNotFound: '视频未找到（可能是私密或已删除）。',
         toastVideoFailed: '获取视频失败:',

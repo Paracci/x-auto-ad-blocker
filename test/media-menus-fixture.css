@@ -1,0 +1,6 @@
+body { background: #111; color: white; font: 500 13px/16px system-ui, sans-serif; }
+[role="menu"] { background: #171717; border: 1px solid #333; padding: 4px; width: 240px; border-radius: 12px; }
+[role="menuitem"] { display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-height: 18px; border-radius: 999px; cursor: pointer; outline: none; }
+[role="menuitem"] [data-icon], [role="menuitem"] svg { width: 18px; height: 18px; }
+[role="menuitem"] svg { display: flex; }
+[role="menuitem"][data-highlighted]:hover, [role="menuitem"]:focus-visible { background: rgba(255,255,255,.035); }

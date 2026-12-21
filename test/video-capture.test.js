@@ -60,3 +60,13 @@ test('live or unavailable videos are not recorded', async () => {
     await assert.rejects(record(video), /unavailable/);
     assert.equal(track.stopped, false);
 });
+
+test('read a complete blob without playing the video', async () => {
+    const blob = new Blob([new Uint8Array([0, 0, 0, 20, 102, 116, 121, 112]), 'video']);
+    const context = vm.createContext({ Blob, AbortSignal, fetch: async () => ({ ok: true, blob: async () => blob }) });
+    vm.runInContext(source, context);
+    const result = await context.XVideoCapture.readBlob({ src: 'blob:https://x.com/example' });
+    assert.equal(result.extension, 'mp4');
+    assert.equal(result.blob, blob);
+    assert.equal(await context.XVideoCapture.readBlob({ src: 'https://video.twimg.com/a.mp4' }), null);
+});
