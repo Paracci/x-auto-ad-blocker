@@ -1,4 +1,4 @@
-# Unreleased development changes
+# v1.13.0 — Post Studio Watermarks and Media Controls
 
 ## Post Studio
 
@@ -13,7 +13,13 @@
 - Match video sources to the selected player and verify video tracks. Assemble supported finite, unencrypted HLS streams locally.
 - Add a profile-card quick block control that opens X's native confirmation and supports a same-tab profile visit when needed.
 
-These changes are still in development. The published version remains listed below.
+## Upgrade
+
+Use **Check for updates** in Settings and install the signed update with the Windows companion, or download and extract `x-auto-ad-blocker-v1.13.0.zip` for a manual installation. Reload the extension and refresh X after a manual upgrade. Chrome may request approval for the new context-menu permission.
+
+## Privacy and assets
+
+Logo files and optional saved settings stay on the device. The release includes `x-auto-ad-blocker-v1.13.0.zip`, `paracci-update.json`, and `SHA256SUMS.txt`. No private signing key or browser data is included.
 
 ## v1.12.3 — Quoted Media Downloads
 

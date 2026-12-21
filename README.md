@@ -2,7 +2,7 @@
 
 A Chrome extension that detects sponsored posts on X (formerly Twitter), optionally hides or permanently blocks their accounts, downloads original media, and turns posts or conversations into shareable images and videos.
 
-**Current release: v1.12.3** · [Download the latest release](https://github.com/Paracci/x-auto-ad-blocker/releases/latest) · [Update and publishing guide](UPDATING.md)
+**Current release: v1.13.0** · [Download the latest release](https://github.com/Paracci/x-auto-ad-blocker/releases/latest) · [Update and publishing guide](UPDATING.md)
 
 ### 🌐 [Live Demo & Showcase](https://paracci.github.io/x-auto-ad-blocker/)
 Explore the interactive landing page to see the premium UI and features in action: **[paracci.github.io/x-auto-ad-blocker](https://paracci.github.io/x-auto-ad-blocker/)**
@@ -17,7 +17,7 @@ Unlike traditional ad blockers that rely on network filters, this extension can 
 
 ## ✨ Features
 
-### Unreleased development changes
+### New in v1.13.0 — Post Studio and media controls
 
 - **Post Studio watermarks:** import a local PNG, JPEG, or WebP logo, drag and resize it in the preview, adjust opacity, and use shared or per-page placement. PNG and video exports include the logo.
 - **Faster video export:** Post Studio encodes frames and optional audio offline when supported. Real-time recording remains an opt-in fallback.

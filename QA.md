@@ -1,6 +1,6 @@
 # Validation
 
-## Unreleased development checks
+## v1.13.0 validation
 
 - `npm test` passed 58 tests. Coverage includes video-source matching, MP4 track checks, HLS assembly, media menus, quick-block navigation, Studio media resolution, offline frame timing, and watermark geometry. The FFmpeg/FFprobe HLS integration test is optional when those tools are unavailable.
 - `npm run test:syntax` passed JavaScript syntax and manifest resource checks.
